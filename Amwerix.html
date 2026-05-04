@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amwarix Pharmacy</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --a:#16a34a;--a2:#15803d;--a3:rgba(22,163,74,.12);
+  --b:#f59e0b;--danger:#ef4444;--info:#3b82f6;--purple:#8b5cf6;
+  --bg:#f8fafc;--bg2:#ffffff;--bg3:#f1f5f9;--bg4:#e2e8f0;--bg5:#f0fdf4;
+  --border:#e2e8f0;--border2:#bbf7d0;
+  --t1:#0f172a;--t2:#475569;--t3:#94a3b8;
+  --shadow:0 1px 4px rgba(0,0,0,.08);--shadow2:0 4px 16px rgba(0,0,0,.1);
+  --rad:10px;--rad2:14px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--t1);height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+.sidebar{width:218px;background:linear-gradient(180deg,#052e16 0%,#14532d 60%,#166534 100%);display:flex;flex-direction:column;flex-shrink:0;position:relative}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(134,239,172,.4),transparent)}
+.logo{padding:18px 14px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-ic{width:38px;height:38px;background:linear-gradient(135deg,#16a34a,#4ade80);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 16px rgba(74,222,128,.3);flex-shrink:0}
+.logo-text h1{font-size:14px;font-weight:800;color:#fff;letter-spacing:.3px}
+.logo-text p{font-size:9px;color:rgba(255,255,255,.45);margin-top:1px}
+.nav{flex:1;padding:6px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.1) transparent}
+.nsec{font-size:8px;font-weight:800;color:rgba(255,255,255,.3);letter-spacing:1.5px;text-transform:uppercase;padding:10px 14px 3px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 12px 8px 14px;cursor:pointer;font-size:12px;color:rgba(255,255,255,.6);transition:all .18s;border-left:2px solid transparent;margin:1px 0}
+.ni:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.9)}
+.ni.active{background:linear-gradient(90deg,rgba(74,222,128,.2),transparent);color:#4ade80;border-left-color:#4ade80;font-weight:700}
+.ni .ic{width:16px;text-align:center;font-size:13px}
+.nb{margin-left:auto;background:#ef4444;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:8px;line-height:14px}
+.sfoot{padding:11px;border-top:1px solid rgba(255,255,255,.1)}
+.uc{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:9px;cursor:pointer;transition:all .18s}
+.uc:hover{background:rgba(255,255,255,.14)}
+.uc-inner{display:flex;align-items:center;gap:9px}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.uname{font-size:12px;font-weight:700;color:#fff}
+.urole{font-size:10px;color:rgba(255,255,255,.45)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;height:50px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.topbar h2{font-size:15px;font-weight:700;color:var(--t1)}
+.tr{display:flex;align-items:center;gap:7px}
+.pill{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid}
+.pg{background:#f0fdf4;color:var(--a);border-color:#bbf7d0}
+.pr{background:#fef2f2;color:var(--danger);border-color:#fecaca}
+.py{background:#fffbeb;color:var(--b);border-color:#fde68a}
+.pp{background:#faf5ff;color:var(--purple);border-color:#ddd6fe}
+.pi{background:#eff6ff;color:var(--info);border-color:#bfdbfe}
+.content{flex:1;overflow-y:auto;padding:18px;background:var(--bg)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rad2);padding:16px;box-shadow:var(--shadow)}
+.card-g{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0;border-radius:var(--rad2);padding:16px}
+.ct{font-size:10.5px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ct::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.mb{margin-bottom:13px}
+.sc{border-radius:var(--rad2);padding:15px;position:relative;overflow:hidden;border:1px solid;transition:all .2s}
+.sc:hover{transform:translateY(-1px);box-shadow:var(--shadow2)}
+.sc.sg{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-color:#86efac}
+.sc.sy{background:linear-gradient(135deg,#fffbeb,#fef3c7);border-color:#fde68a}
+.sc.sr{background:linear-gradient(135deg,#fef2f2,#fee2e2);border-color:#fca5a5}
+.sc.si{background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#93c5fd}
+.sc.sp{background:linear-gradient(135deg,#faf5ff,#ede9fe);border-color:#c4b5fd}
+.sc.sw{background:var(--bg2);border-color:var(--border)}
+.sc-lbl{font-size:10.5px;font-weight:700;color:var(--t3);margin-bottom:7px}
+.sc-val{font-size:22px;font-weight:800;line-height:1}
+.sc-sub{font-size:11px;color:var(--t2);margin-top:5px}
+.sc-ico{position:absolute;right:12px;top:12px;font-size:22px;opacity:.18}
+.sc.sg .sc-val{color:var(--a)}.sc.sy .sc-val{color:#d97706}.sc.sr .sc-val{color:var(--danger)}.sc.si .sc-val{color:var(--info)}.sc.sp .sc-val{color:var(--purple)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid;transition:all .16s;font-family:inherit;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.bp{background:var(--a);color:#fff;border-color:var(--a2);box-shadow:0 2px 8px rgba(22,163,74,.25)}
+.bp:hover{background:var(--a2)}
+.bd{background:#fef2f2;color:var(--danger);border-color:#fca5a5}
+.bd:hover{background:var(--danger);color:#fff}
+.bo{background:var(--bg2);color:var(--t2);border-color:var(--border)}
+.bo:hover{background:var(--bg3);color:var(--t1)}
+.bpp{background:#faf5ff;color:var(--purple);border-color:#c4b5fd}
+.bpp:hover{background:var(--purple);color:#fff}
+.by{background:#fffbeb;color:#d97706;border-color:#fde68a}
+.by:hover{background:#f59e0b;color:#fff}
+.sm{padding:5px 10px;font-size:11.5px}
+.xs{padding:3px 8px;font-size:11px}
+.tw{overflow-x:auto;border-radius:var(--rad);border:1px solid var(--border)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{padding:9px 12px;background:var(--bg3);color:var(--t3);font-weight:700;text-align:left;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:.3px;white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--t1);transition:background .1s}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f8fafc}
+input,select,textarea{background:var(--bg2);border:1px solid var(--border);color:var(--t1);border-radius:8px;padding:8px 10px;font-size:12.5px;width:100%;outline:none;font-family:inherit;transition:all .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+label{font-size:11px;color:var(--t3);font-weight:700;display:block;margin-bottom:4px}
+.fr{display:grid;gap:9px;margin-bottom:11px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c4{grid-template-columns:1fr 1fr 1fr 1fr}
+.fg{display:flex;flex-direction:column}
+.cb{display:inline-flex;align-items:center;gap:3px;background:#faf5ff;border:1px solid #c4b5fd;color:var(--purple);font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:20px}
+.nb2{display:inline-flex;align-items:center;gap:3px;background:#fef2f2;border:1px solid #fca5a5;color:var(--danger);font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:20px}
+.dchip{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:9.5px;font-weight:700;border:1px solid}
+.dc-tab{background:#eff6ff;color:var(--info);border-color:#bfdbfe}
+.dc-cap{background:#faf5ff;color:var(--purple);border-color:#c4b5fd}
+.dc-syr{background:#f0fdf4;color:var(--a);border-color:#bbf7d0}
+.dc-inj{background:#fef2f2;color:var(--danger);border-color:#fca5a5}
+.dc-inh{background:#fffbeb;color:#d97706;border-color:#fde68a}
+.dc-crm{background:#fdf4ff;color:#a21caf;border-color:#f0abfc}
+.dc-oth{background:var(--bg3);color:var(--t2);border-color:var(--border)}
+.mo{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.mo.show{opacity:1;pointer-events:all}
+.mbox{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:22px;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;transform:translateY(8px) scale(.98);transition:all .22s;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.mo.show .mbox{transform:translateY(0) scale(1)}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mh h3{font-size:14.5px;font-weight:800;color:var(--t1)}
+.mx{background:var(--bg3);border:1px solid var(--border);color:var(--t2);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.mx:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.ma{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:15px;border-top:1px solid var(--border)}
+.sw{position:relative}
+.sdd{position:absolute;top:calc(100% + 5px);left:0;right:0;background:var(--bg2);border:1px solid var(--border);border-radius:14px;max-height:280px;overflow-y:auto;z-index:100;box-shadow:0 8px 32px rgba(0,0,0,.12);display:none}
+.sdd.show{display:block}
+.si2{padding:11px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background .1s;border-bottom:1px solid var(--border)}
+.si2:last-child{border-bottom:none}
+.si2:hover{background:var(--bg5)}
+.si2 .mn{font-size:12.5px;font-weight:600;color:var(--t1)}
+.si2 .mm{font-size:10.5px;color:var(--t3);margin-top:2px}
+.si2 .mp{font-size:13px;font-weight:800;color:var(--a)}
+.ct2{width:100%;border-collapse:collapse;font-size:12px}
+.ct2 th{padding:7px 8px;background:var(--bg3);color:var(--t3);font-size:10.5px;font-weight:700;text-align:left;border-bottom:1px solid var(--border)}
+.ct2 td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+.ct2 input{padding:4px 6px;font-size:12px}
+.al{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-radius:10px;font-size:12px;margin-bottom:8px;border:1px solid}
+.al-w{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.al-d{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+.al-g{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.al-p{background:#faf5ff;border-color:#c4b5fd;color:#6d28d9}
+.al-b{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.tabs{display:flex;gap:2px;margin-bottom:14px;background:var(--bg3);padding:3px;border-radius:10px;width:fit-content;border:1px solid var(--border)}
+.tab{padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;color:var(--t2);transition:all .16s;font-weight:500}
+.tab.active{background:var(--a);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(22,163,74,.3)}
+.tgl{width:36px;height:20px;background:var(--bg4);border-radius:10px;border:1px solid var(--border);position:relative;cursor:pointer;transition:all .2s;flex-shrink:0}
+.tgl.on{background:var(--a);border-color:var(--a2)}
+.tgl::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tgl.on::after{transform:translateX(16px)}
+.tgl-wrap{display:flex;align-items:center;gap:8px;cursor:pointer}
+.pb{background:var(--bg4);border-radius:4px;height:6px;overflow:hidden}
+.pbi{height:100%;border-radius:4px;transition:width .5s}
+.div{border:none;border-top:1px solid var(--border);margin:12px 0}
+.ga{display:flex;gap:6px}
+.fw7{font-weight:700}
+.smart-badge{background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:10px;padding:8px 12px;font-size:11.5px;margin-bottom:7px;display:flex;align-items:flex-start;gap:8px}
+.smart-badge.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.smart-badge.info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.shift-card{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac;border-radius:16px;padding:20px;text-align:center;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.shift-card.active{background:linear-gradient(135deg,#14532d,#166534);border-color:#22c55e}
+.shift-card.active h3,.shift-card.active p,.shift-card.active .sh-staff{color:#fff}
+.shift-card h3{font-size:15px;font-weight:800;color:var(--a2);margin-bottom:4px}
+.shift-card p{font-size:11.5px;color:var(--t2)}
+.sh-ico{font-size:36px;margin-bottom:10px}
+.sh-staff{font-size:11px;color:var(--t3);margin-top:8px}
+.sh-time{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;display:inline-block;margin-top:6px}
+.sh-time.open{background:#dcfce7;color:var(--a)}
+.sh-time.active-t{background:#22c55e;color:#fff}
+.sh-time.closed{background:#fee2e2;color:var(--danger)}
+.save-indicator{position:fixed;bottom:16px;right:16px;background:#166534;color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.save-indicator.show{opacity:1}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:fixed;left:0;top:0;width:80mm;background:#fff}}
+#printArea{display:none}
+.rcpt{background:#fff;color:#111;padding:20px 18px;max-width:320px;margin:0 auto;font-family:'Courier New',monospace;font-size:11px;border-radius:10px}
+.rcpt-hdr{text-align:center;margin-bottom:12px}
+.rcpt-hdr h2{font-size:17px;font-weight:900;letter-spacing:1px;color:#14532d}
+.rcpt-hdr .sub{font-size:9.5px;color:#555;margin:2px 0}
+.rd{border:none;border-top:1px dashed #bbb;margin:8px 0}
+.rr{display:flex;justify-content:space-between;margin-bottom:3px;font-size:11px}
+.rb{font-weight:900;font-size:13px}
+.rsm{font-size:9.5px;color:#777}
+.rcpt-footer{text-align:center;margin-top:10px;font-size:9px;color:#888}
+.rcpt-total-box{background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:8px;margin:8px 0;text-align:center}
+.rcpt-total-box .big{font-size:18px;font-weight:900;color:#14532d}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-wrap">
+      <div class="logo-ic">⚕</div>
+      <div class="logo-text"><h1>Amwarix</h1><p>Pharmacy Management v5.1</p></div>
+    </div>
+  </div>
+  <nav class="nav" id="nav">
+    <div class="nsec">Overview</div>
+    <div class="ni active" data-p="dashboard"><span class="ic">🏠</span>Dashboard</div>
+    <div class="ni" data-p="pos"><span class="ic">🛒</span>POS / Billing</div>
+    <div class="ni" data-p="prescriptions"><span class="ic">📋</span>Prescriptions</div>
+    <div class="nsec">Inventory</div>
+    <div class="ni" data-p="inventory"><span class="ic">📦</span>Inventory</div>
+    <div class="ni" data-p="controlled"><span class="ic">🛡</span>Controlled Drugs<span class="nb" id="cdN">0</span></div>
+    <div class="ni" data-p="purchase"><span class="ic">📥</span>Purchase</div>
+    <div class="ni" data-p="supplier"><span class="ic">🏭</span>Suppliers</div>
+    <div class="ni" data-p="loose"><span class="ic">💊</span>Loose Sale</div>
+    <div class="ni" data-p="bundles"><span class="ic">🎁</span>Bundles & Schemes</div>
+    <div class="nsec">Finance</div>
+    <div class="ni" data-p="returns"><span class="ic">↩</span>Returns</div>
+    <div class="ni" data-p="accounts"><span class="ic">💰</span>Accounts</div>
+    <div class="ni" data-p="expenses"><span class="ic">📤</span>Expenses</div>
+    <div class="nsec">Analytics</div>
+    <div class="ni" data-p="reports"><span class="ic">📋</span>Reports</div>
+    <div class="ni" data-p="analytics"><span class="ic">📈</span>Analytics</div>
+    <div class="ni" data-p="smart"><span class="ic">🤖</span>Smart Suggestions</div>
+    <div class="ni" data-p="doctors"><span class="ic">👨‍⚕️</span>Doctor Tracking</div>
+    <div class="ni" data-p="performance"><span class="ic">🏆</span>Performance</div>
+    <div class="nsec">System</div>
+    <div class="ni" data-p="shifts"><span class="ic">🔄</span>Shift Console</div>
+    <div class="ni" data-p="customers"><span class="ic">👥</span>Customers</div>
+    <div class="ni" data-p="attendance"><span class="ic">🕐</span>Attendance</div>
+    <div class="ni" data-p="alerts"><span class="ic">🔔</span>Alerts<span class="nb" id="alN">0</span></div>
+    <div class="ni" data-p="users"><span class="ic">👤</span>Users</div>
+    <div class="ni" data-p="settings"><span class="ic">⚙</span>Settings</div>
+  </nav>
+  <div class="sfoot">
+    <div class="uc" onclick="setP('users')">
+      <div class="uc-inner">
+        <div class="av" id="sAv" style="background:linear-gradient(135deg,#16a34a,#4ade80)">AD</div>
+        <div><div class="uname" id="sNm">Admin User</div><div class="urole" id="sRl">Admin · Morning</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="main">
+  <div class="topbar">
+    <h2 id="pTitle">Dashboard</h2>
+    <div class="tr">
+      <span class="pill pg" id="shPill">🌅 Morning</span>
+      <span class="pill pr" id="alPill">⚠ 0 Alerts</span>
+      <span class="pill pp" id="cdPill">💊 0 CD</span>
+      <span class="pill pi" id="tdDate"></span>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+</div>
+<div class="mo" id="mo"><div class="mbox" id="mbox">
+  <div class="mh"><h3 id="mT">—</h3><button class="mx" onclick="closeM()">✕</button></div>
+  <div id="mB"></div>
+</div></div>
+<div id="printArea"></div>
+<div class="save-indicator" id="saveInd">✅ Saved</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   PERSISTENT STORAGE LAYER
+   All data is saved to window.storage (persists across reloads)
+   Falls back to localStorage if storage API unavailable
+═══════════════════════════════════════════ */
+const STORE_KEY = 'amwarix_data_v2';
+
+async function saveAll() {
+  try {
+    await window.storage.set(STORE_KEY, JSON.stringify(S));
+  } catch(e) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch(e2) {}
+  }
+  showSaveIndicator();
+}
+
+async function loadAll() {
+  try {
+    const r = await window.storage.get(STORE_KEY);
+    if (r && r.value) return JSON.parse(r.value);
+  } catch(e) {}
+  try {
+    const r = localStorage.getItem(STORE_KEY);
+    if (r) return JSON.parse(r);
+  } catch(e) {}
+  return null;
+}
+
+function showSaveIndicator() {
+  const el = document.getElementById('saveInd');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// Auto-save wrapper — call after every state mutation
+function persist(fn) {
+  return async function(...args) {
+    const result = fn(...args);
+    await saveAll();
+    return result;
+  };
+}
+
+/* ═══ DEFAULT DATA (used only on first launch) ═══ */
+const DEFAULT_DATA = {
+  user:{name:'Admin User',role:'Administrator',shift:'Morning',counter:'01'},
+  meds:[
+    {id:1,name:'Panadol 500mg',generic:'Paracetamol',cat:'Analgesic',dosage:'tablet',batch:'B2401',expiry:'2025-08',buy:15,sale:25,stock:240,min:50,supplier:'GSK',unit:'Strip',controlled:false,narcotic:false},
+    {id:2,name:'Augmentin 625mg',generic:'Amoxicillin',cat:'Antibiotic',dosage:'tablet',batch:'B2312',expiry:'2026-03',buy:180,sale:220,stock:80,min:30,supplier:'GSK',unit:'Box',controlled:false,narcotic:false},
+    {id:3,name:'Brufen 400mg',generic:'Ibuprofen',cat:'NSAID',dosage:'tablet',batch:'B2402',expiry:'2026-09',buy:20,sale:35,stock:180,min:40,supplier:'Abbott',unit:'Strip',controlled:false,narcotic:false},
+    {id:4,name:'Ventolin Inhaler',generic:'Salbutamol',cat:'Respiratory',dosage:'inhaler',batch:'B2311',expiry:'2025-06',buy:280,sale:350,stock:25,min:20,supplier:'GSK',unit:'Piece',controlled:false,narcotic:false},
+    {id:5,name:'Metformin 500mg',generic:'Metformin HCl',cat:'Antidiabetic',dosage:'tablet',batch:'B2403',expiry:'2027-01',buy:8,sale:15,stock:320,min:60,supplier:'Getz',unit:'Strip',controlled:false,narcotic:false},
+    {id:6,name:'Omeprazole 20mg',generic:'Omeprazole',cat:'Antacid',dosage:'capsule',batch:'B2401',expiry:'2026-06',buy:12,sale:22,stock:15,min:40,supplier:'Highnoon',unit:'Strip',controlled:false,narcotic:false},
+    {id:7,name:'Calpol Syrup',generic:'Paracetamol',cat:'Pediatric',dosage:'syrup',batch:'B2402',expiry:'2025-05',buy:55,sale:75,stock:60,min:30,supplier:'GSK',unit:'Bottle',controlled:false,narcotic:false},
+    {id:8,name:'Lipitor 20mg',generic:'Atorvastatin',cat:'Cardiac',dosage:'tablet',batch:'B2404',expiry:'2027-03',buy:45,sale:65,stock:90,min:25,supplier:'Pfizer',unit:'Strip',controlled:false,narcotic:false},
+    {id:9,name:'Morphine 10mg Inj.',generic:'Morphine',cat:'Opioid',dosage:'injection',batch:'B2403',expiry:'2026-12',buy:120,sale:180,stock:30,min:10,supplier:'Sanofi',unit:'Ampoule',controlled:true,narcotic:true},
+    {id:10,name:'Diazepam 5mg',generic:'Diazepam',cat:'Anxiolytic',dosage:'tablet',batch:'B2401',expiry:'2026-08',buy:25,sale:40,stock:45,min:15,supplier:'Roche',unit:'Strip',controlled:true,narcotic:false},
+    {id:11,name:'Gentamicin Drops',generic:'Gentamicin',cat:'Ophthalmology',dosage:'drops',batch:'B2403',expiry:'2027-02',buy:40,sale:65,stock:35,min:15,supplier:'Highnoon',unit:'Bottle',controlled:false,narcotic:false},
+  ],
+  cart:[],
+  invNo:1001,
+  sales:[
+    {id:'INV-1001',date:'2025-04-29',cashier:'Admin User',shift:'Morning',counter:'01',total:450,discount:0,items:3,customer:'Ahmad Khan',doctor:'Dr. Nasir'},
+    {id:'INV-1002',date:'2025-04-29',cashier:'Ali Hassan',shift:'Morning',counter:'02',total:220,discount:10,items:1,customer:'Walk-in',doctor:''},
+    {id:'INV-1003',date:'2025-04-29',cashier:'Admin User',shift:'Evening',counter:'01',total:780,discount:25,items:5,customer:'Huma Bibi',doctor:'Dr. Sara'},
+    {id:'INV-1004',date:'2025-04-30',cashier:'Admin User',shift:'Morning',counter:'01',total:320,discount:0,items:2,customer:'Ahmad Khan',doctor:'Dr. Nasir'},
+  ],
+  purchases:[
+    {id:'PO-001',date:'2025-04-28',supplier:'GSK',invoice:'GSK-5521',total:12500,status:'Received',items:4,bonus:0,medicine:'Panadol 500mg'},
+    {id:'PO-002',date:'2025-04-27',supplier:'Abbott',invoice:'ABT-3314',total:8200,status:'Received',items:3,bonus:2,medicine:'Brufen 400mg'},
+  ],
+  suppliers:[
+    {id:1,name:'GSK',contact:'Usman Ali',phone:'0300-1234567',address:'Karachi',credit:30,balance:0,status:'Active'},
+    {id:2,name:'Abbott',contact:'Sara Malik',phone:'0321-7654321',address:'Lahore',credit:45,balance:3200,status:'Active'},
+    {id:3,name:'Sanofi',contact:'Imran Beg',phone:'0311-9988776',address:'Islamabad',credit:30,balance:3600,status:'Active'},
+    {id:4,name:'Getz Pharma',contact:'Raza Qureshi',phone:'0333-4455667',address:'Karachi',credit:60,balance:0,status:'Active'},
+  ],
+  expenses:[
+    {date:'2025-04-30',cat:'Utilities',desc:'Electricity Bill',amount:8500,by:'Admin User'},
+    {date:'2025-04-29',cat:'Salary',desc:'Pharmacist Monthly',amount:45000,by:'Admin User'},
+  ],
+  attendance:[
+    {user:'Admin User',role:'Administrator',date:'2025-04-30',shift:'Morning',in:'08:02',out:'—',status:'Present'},
+    {user:'Ali Hassan',role:'Pharmacist',date:'2025-04-30',shift:'Morning',in:'08:15',out:'—',status:'Present'},
+  ],
+  cdLog:[
+    {id:1,date:'2025-04-30',time:'10:15',medicine:'Morphine 10mg Inj.',qty:2,invoice:'INV-1003',patient:'Ahmad Khan',cnic:'35202-1234567-1',prescription:'Dr. Nasir Clinic',by:'Ali Hassan'},
+  ],
+  prescriptions:[
+    {id:'RX-001',date:'2025-04-30',patient:'Ahmad Khan',phone:'0300-1234567',doctor:'Dr. Nasir Ahmed',hospital:'City Clinic',meds:'Panadol, Augmentin',status:'Dispensed'},
+    {id:'RX-002',date:'2025-04-29',patient:'Huma Bibi',phone:'0321-9876543',doctor:'Dr. Sara Khan',hospital:'DHQ Hospital',meds:'Metformin, Omeprazole',status:'Pending'},
+  ],
+  customers:[
+    {id:1,name:'Ahmad Khan',phone:'0300-1234567',cnic:'35202-1234567-1',visits:12,lastVisit:'2025-04-30',total:4800,doctor:'Dr. Nasir'},
+    {id:2,name:'Huma Bibi',phone:'0321-9876543',cnic:'35202-9876543-2',visits:5,lastVisit:'2025-04-29',total:1900,doctor:'Dr. Sara'},
+  ],
+  doctors:[
+    {name:'Dr. Nasir Ahmed',hospital:'City Clinic',sales:7200,scripts:18,topMed:'Augmentin 625mg'},
+    {name:'Dr. Sara Khan',hospital:'DHQ Hospital',sales:4500,scripts:11,topMed:'Metformin 500mg'},
+  ],
+  bundles:[
+    {id:1,name:'Buy 2 Get 1 Free — Panadol',type:'b2g1',medicine:'Panadol 500mg',active:true},
+    {id:2,name:'GSK Summer Scheme — 10% off Augmentin',type:'discount',medicine:'Augmentin 625mg',discount:10,active:true},
+  ],
+  shifts:[
+    {name:'Morning',icon:'🌅',time:'08:00 – 16:00',status:'active',staff:['Admin User','Ali Hassan'],cashOpen:25000,cashClose:null},
+    {name:'Evening',icon:'🌆',time:'16:00 – 22:00',status:'scheduled',staff:['Fatima Khan'],cashOpen:null,cashClose:null},
+    {name:'Night',icon:'🌙',time:'22:00 – 08:00',status:'closed',staff:['Bilal Ahmed'],cashOpen:0,cashClose:18000},
+  ],
+  looseSales:[],
+  users:[
+    {name:'Admin User',role:'Administrator',shift:'Morning',counter:'01',status:'Active',pin:'1234',sales:4500,returns:0},
+    {name:'Ali Hassan',role:'Pharmacist',shift:'Morning',counter:'02',status:'Active',pin:'2345',sales:3200,returns:1},
+    {name:'Fatima Khan',role:'Cashier',shift:'Evening',counter:'03',status:'Active',pin:'3456',sales:2100,returns:0},
+    {name:'Bilal Ahmed',role:'Store Manager',shift:'Night',counter:'04',status:'Inactive',pin:'4567',sales:0,returns:0},
+  ],
+  settings:{name:'Amwarix Pharmacy',address:'Main Bazaar, Lahore',phone:'042-35000000',ntn:'NTN-1234567',expDays:90},
+  page:'dashboard'
+};
+
+let S = JSON.parse(JSON.stringify(DEFAULT_DATA)); // working copy
+
+/* ═══ UTILS ═══ */
+const DF=[
+  {k:'tablet',l:'Tablet',c:'dc-tab',i:'💊'},{k:'capsule',l:'Capsule',c:'dc-cap',i:'💊'},
+  {k:'syrup',l:'Syrup',c:'dc-syr',i:'🍼'},{k:'injection',l:'Injection',c:'dc-inj',i:'💉'},
+  {k:'inhaler',l:'Inhaler',c:'dc-inh',i:'🌬'},{k:'cream',l:'Cream/Oint.',c:'dc-crm',i:'🧴'},
+  {k:'drops',l:'Drops',c:'dc-oth',i:'💧'},{k:'powder',l:'Powder',c:'dc-oth',i:'🧂'},
+  {k:'other',l:'Other',c:'dc-oth',i:'📦'}
+];
+const fmt=n=>'Rs. '+Number(n||0).toLocaleString('en-PK');
+const today=()=>new Date().toISOString().split('T')[0];
+const ini=n=>n.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
+const g=id=>{const e=document.getElementById(id);return e?e.value:'';}
+const isExp=m=>new Date(m.expiry+'-01')<=new Date();
+const expSoon=m=>{const d=new Date(m.expiry+'-01'),n=new Date();return d>n&&(d-n)<S.settings.expDays*86400000;}
+const dfI=k=>DF.find(x=>x.k===k)||DF[DF.length-1];
+const dfC=k=>{const d=dfI(k);return `<span class="dchip ${d.c}">${d.i} ${d.l}</span>`;}
+document.getElementById('tdDate').textContent=new Date().toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'});
+
+function badges(){
+  const al=S.meds.filter(m=>m.stock<=m.min||expSoon(m)||isExp(m)).length;
+  const cd=S.meds.filter(m=>m.controlled||m.narcotic).length;
+  document.getElementById('alN').textContent=al;
+  document.getElementById('alPill').textContent='⚠ '+al;
+  document.getElementById('cdN').textContent=cd;
+  document.getElementById('cdPill').textContent='💊 '+cd+' CD';
+}
+
+/* ═══ MODAL ═══ */
+function showM(t,h,w=560){document.getElementById('mT').textContent=t;document.getElementById('mB').innerHTML=h;document.getElementById('mbox').style.width=w+'px';document.getElementById('mo').classList.add('show');}
+function closeM(){document.getElementById('mo').classList.remove('show');}
+document.getElementById('mo').addEventListener('click',e=>{if(e.target===document.getElementById('mo'))closeM();});
+
+/* ═══ NAV ═══ */
+function setP(p){
+  S.page=p;
+  document.querySelectorAll('.ni').forEach(n=>n.classList.toggle('active',n.dataset.p===p));
+  const T={dashboard:'Dashboard',pos:'POS / Billing',prescriptions:'Prescriptions',inventory:'Inventory',controlled:'Controlled Drugs',purchase:'Purchase',supplier:'Suppliers',loose:'Loose Sale',bundles:'Bundles & Schemes',returns:'Returns',accounts:'Accounts',expenses:'Expenses',reports:'Reports',analytics:'Analytics',smart:'Smart Suggestions',doctors:'Doctor Tracking',performance:'Employee Performance',shifts:'Shift Console',customers:'Customers',attendance:'Attendance',alerts:'Alerts',users:'Users',settings:'Settings'};
+  document.getElementById('pTitle').textContent=T[p]||p;
+  document.getElementById('content').innerHTML=({
+    dashboard:pgD,pos:pgPOS,prescriptions:pgRX,inventory:pgInv,controlled:pgCD,
+    purchase:pgPO,supplier:pgSup,loose:pgLoose,bundles:pgBundles,returns:pgRet,
+    accounts:pgAcc,expenses:pgExp,reports:pgRep,analytics:pgAna,smart:pgSmart,
+    doctors:pgDr,performance:pgPerf,shifts:pgShifts,customers:pgCust,
+    attendance:pgAtt,alerts:pgAl,users:pgUsers,settings:pgSet
+  }[p]||pgD)();
+  badges(); afterR(p);
+}
+document.getElementById('nav').addEventListener('click',e=>{const n=e.target.closest('[data-p]');if(n)setP(n.dataset.p);});
+
+/* ═══ EXCEL / CSV EXPORT ═══ */
+function dlCSV(fn,h,r){
+  const csv=[h,...r].map(row=>row.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv,],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=fn.replace(/[^a-z0-9_\-]/gi,'_')+'.csv';a.click();
+  URL.revokeObjectURL(url);
+  showSaveIndicator();
+}
+
+function exportInventory(){
+  const h=['ID','Medicine Name','Generic/Salt','Category','Dosage Form','Batch No','Expiry','Buy Price','Sale Price','Stock','Min Stock','Supplier','Unit','Controlled','Narcotic','Status'];
+  const r=S.meds.map(m=>[m.id,m.name,m.generic,m.cat,dfI(m.dosage).l,m.batch,m.expiry,m.buy,m.sale,m.stock,m.min,m.supplier,m.unit,m.controlled?'Yes':'No',m.narcotic?'Yes':'No',isExp(m)?'Expired':expSoon(m)?'Expiring Soon':m.stock<=m.min?'Low Stock':'OK']);
+  dlCSV('Amwarix_Inventory_Audit_'+today(),h,r);
+}
+
+/* ═══════════════════════════════
+   DASHBOARD
+═══════════════════════════════ */
+function pgD(){
+  const ts=S.sales.filter(s=>s.date===today()).reduce((a,b)=>a+b.total,0);
+  return `
+  <div class="g4 mb">
+    <div class="sc sg"><div class="sc-ico">💰</div><div class="sc-lbl">Today's Revenue</div><div class="sc-val">${fmt(ts||0)}</div><div class="sc-sub">↑ vs yesterday</div></div>
+    <div class="sc si"><div class="sc-ico">📦</div><div class="sc-lbl">Total Medicines</div><div class="sc-val">${S.meds.length}</div><div class="sc-sub">${S.meds.filter(m=>m.controlled||m.narcotic).length} controlled</div></div>
+    <div class="sc sy"><div class="sc-ico">📉</div><div class="sc-lbl">Low Stock</div><div class="sc-val">${S.meds.filter(m=>m.stock<=m.min).length}</div><div class="sc-sub">Need reorder</div></div>
+    <div class="sc sr"><div class="sc-ico">⏰</div><div class="sc-lbl">Expiry Alerts</div><div class="sc-val">${S.meds.filter(m=>expSoon(m)||isExp(m)).length}</div><div class="sc-sub">Action required</div></div>
+  </div>
+  <div class="g2 mb">
+    <div class="card"><div class="ct">Recent Invoices</div>
+      <div class="tw"><table class="tbl"><thead><tr><th>Invoice</th><th>Customer</th><th>Doctor</th><th>Shift</th><th>Total</th></tr></thead><tbody>
+      ${S.sales.slice(-4).reverse().map(s=>`<tr><td class="fw7">${s.id}<br><span style="font-size:10px;color:var(--t3)">${s.date}</span></td><td>${s.customer||'Walk-in'}</td><td style="color:var(--info);font-size:11.5px">${s.doctor||'—'}</td><td>${spill(s.shift)}</td><td style="color:var(--a);font-weight:800">${fmt(s.total)}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="card"><div class="ct">Active Alerts</div>
+      ${S.meds.filter(m=>m.stock<=m.min||expSoon(m)||isExp(m)).slice(0,4).map(m=>`
+        <div class="al ${isExp(m)||m.stock<=m.min?'al-d':'al-w'}">
+          <span>${isExp(m)?'🚫':m.stock<=m.min?'📉':'⚠'}</span>
+          <div><strong>${m.name}</strong><br><span style="font-size:10.5px">${isExp(m)?'EXPIRED: '+m.expiry:m.stock<=m.min?'Low stock: '+m.stock:'Expiring: '+m.expiry}</span></div>
+        </div>`).join('')||'<div class="al al-g">✅ No alerts</div>'}
+    </div>
+  </div>
+  <div class="g3">
+    ${['Morning','Evening','Night'].map(sh=>{const t=S.sales.filter(s=>s.shift===sh&&s.date===today()).reduce((a,b)=>a+b.total,0);return `<div class="sc ${sh==='Morning'?'sy':sh==='Evening'?'si':'sp'}" style="padding:13px"><div class="sc-lbl">${sh==='Morning'?'🌅':sh==='Evening'?'🌆':'🌙'} ${sh}</div><div class="sc-val" style="font-size:18px">${fmt(t)}</div><div class="sc-sub">${S.sales.filter(s=>s.shift===sh&&s.date===today()).length} bills</div></div>`;}).join('')}
+  </div>`;
+}
+
+/* ═══ POS ═══ */
+function pgPOS(){
+  return `<div class="g2" style="gap:14px">
+    <div>
+      <div class="card mb"><div class="ct">Search Medicine</div>
+        <div class="sw"><input type="text" id="posQ" placeholder="🔍 Type name, generic/salt, batch..." autocomplete="off" oninput="posSearch(this.value)" style="font-size:13px;padding:10px 14px"><div class="sdd" id="posDD"></div></div>
+        <div id="altSug"></div>
+      </div>
+      <div class="card"><div class="ct">Cart Items</div>
+        <div style="overflow-x:auto"><table class="ct2"><thead><tr><th>Medicine</th><th>Qty</th><th>Price</th><th>Disc%</th><th>Ded.</th><th>Net</th><th></th></tr></thead><tbody id="cartBody"></tbody></table></div>
+        <div id="cartEmpty" style="text-align:center;padding:22px;color:var(--t3);font-size:12.5px">🛒 Cart empty</div>
+      </div>
+    </div>
+    <div>
+      <div class="card mb"><div class="ct">Customer Info</div>
+        <div class="fr c2">
+          <div class="fg"><label>Customer Name</label><div class="sw"><input type="text" id="cN" placeholder="Name / Search..." oninput="custSearch(this.value)" autocomplete="off"><div class="sdd" id="custDD"></div></div></div>
+          <div class="fg"><label>Phone</label><input id="cP" placeholder="03xx-xxxxxxx"></div>
+        </div>
+        <div class="fr c2">
+          <div class="fg"><label>Doctor Name</label><input id="cDr" placeholder="Prescribing doctor"></div>
+          <div class="fg"><label>Rx Ref</label><input id="cRX" placeholder="RX-xxxx"></div>
+        </div>
+        <div id="custHistory" style="display:none"><div class="div"></div><div class="ct">Repeat Customer History</div><div id="custHistBody"></div></div>
+      </div>
+      <div class="card"><div class="ct">Bill Summary</div>
+        <div style="font-size:13px;line-height:2.2">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:4px"><span style="color:var(--t2)">Subtotal</span><span id="pSub">Rs. 0</span></div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:4px"><span style="color:var(--t2)">Item Discounts</span><span id="pID" style="color:var(--danger)">— Rs. 0</span></div>
+          <div style="border-bottom:1px solid var(--border);padding-bottom:9px">
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--t2)">Bill Discount</span><span id="pBDA" style="color:var(--danger)">— Rs. 0</span></div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:5px"><input type="number" id="bDP" placeholder="%" min="0" max="100" style="width:75px" oninput="updCart()"><span style="font-size:11px;color:var(--t3)">% off total</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:19px;font-weight:800;padding:4px 0"><span>NET TOTAL</span><span id="pNet" style="color:var(--a)">Rs. 0</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:11px">
+          <button class="btn bp" style="flex:1;justify-content:center;font-size:13px" onclick="printInv()">🖨 Print Invoice</button>
+          <button class="btn bo sm" onclick="clrCart()">✕ Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function posSearch(q){
+  const dd=document.getElementById('posDD');const alt=document.getElementById('altSug');
+  if(!q.trim()){dd.classList.remove('show');if(alt)alt.innerHTML='';return;}
+  const r=S.meds.filter(m=>m.name.toLowerCase().includes(q.toLowerCase())||m.generic.toLowerCase().includes(q.toLowerCase())||m.batch.toLowerCase().includes(q.toLowerCase()));
+  if(!r.length){
+    dd.classList.remove('show');
+    const saltAlts=S.meds.filter(m=>m.generic.toLowerCase().includes(q.toLowerCase())).slice(0,3);
+    if(alt)alt.innerHTML=saltAlts.length?`<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;margin-top:4px;font-size:11.5px;color:#92400e">💡 No exact match. Same salt: ${saltAlts.map(m=>`<span style="cursor:pointer;color:var(--a);font-weight:700" onclick="addC(${m.id})">${m.name}</span>`).join(' · ')}</div>`:'';
+    return;
+  }
+  if(alt)alt.innerHTML='';
+  const bundle=S.bundles.filter(b=>b.active&&r.find(x=>x.name===b.medicine));
+  dd.innerHTML=(bundle.length?`<div style="padding:8px 12px;background:#f0fdf4;border-bottom:1px solid var(--border);font-size:11px;color:var(--a);font-weight:700">🎁 ${bundle.map(b=>b.name).join(' · ')}</div>`:'')
+  +r.map(m=>`<div class="si2" onclick="addC(${m.id})">
+    <div><div class="mn">${m.name} ${m.controlled?'<span class="cb">🛡 CTRL</span>':''}${m.narcotic?'<span class="nb2">☠ NARC</span>':''} ${dfC(m.dosage)}</div>
+    <div class="mm">${m.generic} · ${m.cat} · Stock: ${m.stock} ${m.unit}</div></div>
+    <div class="mp">${fmt(m.sale)}</div></div>`).join('');
+  dd.classList.add('show');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.sw'))document.querySelectorAll('.sdd').forEach(d=>d.classList.remove('show'));});
+function custSearch(q){
+  const dd=document.getElementById('custDD');const hist=document.getElementById('custHistory');
+  if(!q.trim()){dd.classList.remove('show');if(hist)hist.style.display='none';return;}
+  const r=S.customers.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.phone.includes(q));
+  if(!r.length){dd.classList.remove('show');return;}
+  dd.innerHTML=r.map(c=>`<div class="si2" onclick="selCust('${c.name.replace(/'/g,"\\'")}','${c.phone}','${(c.doctor||'').replace(/'/g,"\\'")}')">
+    <div><div class="mn">${c.name}</div><div class="mm">${c.phone} · ${c.visits} visits · Last: ${c.lastVisit}</div></div>
+    <div style="font-size:11px;font-weight:700;color:var(--a)">${fmt(c.total)}</div></div>`).join('');
+  dd.classList.add('show');
+}
+function selCust(name,phone,doctor){
+  const cNEl=document.getElementById('cN');const cPEl=document.getElementById('cP');const cDrEl=document.getElementById('cDr');
+  if(cNEl)cNEl.value=name;if(cPEl)cPEl.value=phone;if(doctor&&cDrEl)cDrEl.value=doctor;
+  document.getElementById('custDD').classList.remove('show');
+  const c=S.customers.find(x=>x.name===name);const hist=document.getElementById('custHistory');const histB=document.getElementById('custHistBody');
+  if(c&&hist&&histB){
+    hist.style.display='block';
+    const prevSales=S.sales.filter(s=>s.customer===name).slice(-3);
+    histB.innerHTML=`<div class="al al-b" style="margin-bottom:8px">👥 ${c.visits} visits · Total: ${fmt(c.total)}</div>`
+    +(prevSales.length?`<div class="tw"><table class="tbl"><thead><tr><th>Invoice</th><th>Date</th><th>Doctor</th><th>Total</th></tr></thead><tbody>${prevSales.map(s=>`<tr><td>${s.id}</td><td>${s.date}</td><td>${s.doctor||'—'}</td><td>${fmt(s.total)}</td></tr>`).join('')}</tbody></table></div>`
+    :'<div style="font-size:11.5px;color:var(--t3)">No previous invoices.</div>');
+  }
+}
+function addC(id){
+  const m=S.meds.find(x=>x.id===id);if(!m||m.stock<=0){alert('Out of stock!');return;}
+  if(m.controlled||m.narcotic){
+    showM('⚠ Controlled Drug',`<div class="al al-p">This is a ${m.narcotic?'<span class="nb2">☠ Narcotic</span>':'<span class="cb">🛡 Controlled Drug</span>'}. Patient details required.</div>
+    <div class="fr c2" style="margin-top:10px"><div class="fg"><label>Patient Name *</label><input id="cdPt"></div><div class="fg"><label>CNIC *</label><input id="cdCN"></div></div>
+    <div class="fr"><div class="fg"><label>Prescription</label><input id="cdPR" placeholder="Dr. / Hospital"></div></div>
+    <div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="addCtrlC(${id})">✅ Add</button></div>`,460);
+    return;
+  }pushC(id);
+}
+function addCtrlC(id){if(!g('cdPt')||!g('cdCN')){alert('Required!');return;}const m=S.meds.find(x=>x.id===id);const ex=S.cart.find(x=>x.id===id);if(ex){ex.qty++;ex.cdPt=g('cdPt');ex.cdCN=g('cdCN');ex.cdPR=g('cdPR');}else S.cart.push({...m,qty:1,disc:0,cdPt:g('cdPt'),cdCN:g('cdCN'),cdPR:g('cdPR')});closeM();document.getElementById('posQ').value='';document.getElementById('posDD').classList.remove('show');updCart();}
+function pushC(id){const m=S.meds.find(x=>x.id===id);const ex=S.cart.find(x=>x.id===id);if(ex)ex.qty++;else S.cart.push({...m,qty:1,disc:0});document.getElementById('posQ').value='';document.getElementById('posDD').classList.remove('show');updCart();}
+function updCart(){
+  const body=document.getElementById('cartBody');const empty=document.getElementById('cartEmpty');if(!body)return;
+  empty.style.display=S.cart.length?'none':'block';
+  body.innerHTML=S.cart.map((item,i)=>{const dA=Math.round(item.sale*item.qty*(item.disc||0)/100);const net=item.sale*item.qty-dA;
+  return `<tr><td style="min-width:120px"><div class="fw7" style="font-size:12px">${item.name}</div><div style="margin-top:2px">${dfC(item.dosage)}</div>${item.cdPt?`<div style="font-size:10px;color:var(--t3)">${item.cdPt}</div>`:''}</td>
+  <td><input type="number" min="1" max="${item.stock}" value="${item.qty}" style="width:52px" onchange="cQ(${i},this.value)"></td>
+  <td>${fmt(item.sale)}</td>
+  <td><input type="number" min="0" max="100" value="${item.disc||0}" style="width:50px" onchange="cD(${i},this.value)">%</td>
+  <td style="color:var(--danger)">-${fmt(dA)}</td>
+  <td style="font-weight:800;color:var(--a)">${fmt(net)}</td>
+  <td><button class="btn bd xs" onclick="rmC(${i})">✕</button></td></tr>`;}).join('');
+  updTot();
+}
+function cQ(i,v){S.cart[i].qty=Math.max(1,parseInt(v)||1);updCart();}
+function cD(i,v){S.cart[i].disc=Math.min(100,Math.max(0,parseFloat(v)||0));updCart();}
+function rmC(i){S.cart.splice(i,1);updCart();}
+function clrCart(){S.cart=[];if(document.getElementById('cartBody'))updCart();}
+function updTot(){
+  const sub=S.cart.reduce((a,b)=>a+b.sale*b.qty,0);
+  const iD=S.cart.reduce((a,b)=>a+Math.round(b.sale*b.qty*(b.disc||0)/100),0);
+  const bP=parseFloat(document.getElementById('bDP')?.value)||0;
+  const bD=Math.round((sub-iD)*bP/100);const net=sub-iD-bD;
+  const $=id=>document.getElementById(id);
+  if($('pSub')){$('pSub').textContent=fmt(sub);$('pID').textContent='— '+fmt(iD);$('pBDA').textContent='— '+fmt(bD);$('pNet').textContent=fmt(net);}
+}
+async function printInv(){
+  if(!S.cart.length){alert('Cart is empty!');return;}
+  const sub=S.cart.reduce((a,b)=>a+b.sale*b.qty,0);
+  const iD=S.cart.reduce((a,b)=>a+Math.round(b.sale*b.qty*(b.disc||0)/100),0);
+  const bP=parseFloat(document.getElementById('bDP')?.value)||0;
+  const bD=Math.round((sub-iD)*bP/100);const net=sub-iD-bD;
+  const inv='INV-'+(++S.invNo);
+  const cust=g('cN')||'Walk-in Customer';const cPhone=g('cP')||'';
+  const doctor=g('cDr')||'';const rxRef=g('cRX')||'';
+  const now=new Date();const dt=now.toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'});const tm=now.toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+  S.sales.push({id:inv,date:today(),cashier:S.user.name,shift:S.user.shift,counter:S.user.counter,total:net,discount:iD+bD,items:S.cart.length,customer:cust,doctor:doctor});
+  S.cart.forEach(item=>{const m=S.meds.find(x=>x.id===item.id);if(m)m.stock-=item.qty;if(item.controlled||item.narcotic)S.cdLog.push({id:S.cdLog.length+1,date:today(),time:tm,medicine:item.name,qty:item.qty,invoice:inv,patient:item.cdPt||'—',cnic:item.cdCN||'—',prescription:item.cdPR||'—',by:S.user.name});});
+  if(cust!=='Walk-in Customer'){const c=S.customers.find(x=>x.name===cust);if(c){c.visits++;c.lastVisit=today();c.total+=net;}else S.customers.push({id:S.customers.length+1,name:cust,phone:cPhone,cnic:'—',visits:1,lastVisit:today(),total:net,doctor:doctor});}
+  await saveAll();
+  const rows=S.cart.map(item=>{const d=Math.round(item.sale*item.qty*(item.disc||0)/100);return `<div class="rr"><span>${item.name.substring(0,20)} ×${item.qty}</span><span>${fmt(item.sale*item.qty-d)}</span></div>${item.disc?`<div class="rr rsm"><span>  └ Disc ${item.disc}%</span><span>-${fmt(d)}</span></div>`:''}${item.cdPt?`<div class="rr rsm"><span>  └ Pt: ${item.cdPt}</span><span>✓CD</span></div>`:''}`}).join('');
+  const receiptHTML=`<div class="rcpt">
+    <div class="rcpt-hdr"><div style="color:#16a34a;font-size:22px">⚕</div><h2>AMWARIX PHARMACY</h2><div class="sub">${S.settings.address}</div><div class="sub">📞 ${S.settings.phone}</div><div style="font-size:9px;color:#888">${S.settings.ntn} | Licensed Pharmacy</div></div>
+    <hr class="rd">
+    <div class="rr"><span>Invoice No:</span><span><b>${inv}</b></span></div>
+    <div class="rr"><span>Date:</span><span>${dt}</span></div>
+    <div class="rr"><span>Time:</span><span>${tm}</span></div>
+    <div class="rr"><span>Counter:</span><span>No. ${S.user.counter}</span></div>
+    <div class="rr"><span>Cashier:</span><span>${S.user.name}</span></div>
+    <div class="rr"><span>Shift:</span><span>${S.user.shift}</span></div>
+    <div class="rr"><span>Customer:</span><span>${cust}</span></div>
+    ${cPhone?`<div class="rr"><span>Phone:</span><span>${cPhone}</span></div>`:''}
+    ${doctor?`<div class="rr"><span>Doctor:</span><span>${doctor}</span></div>`:''}
+    ${rxRef?`<div class="rr"><span>Rx Ref:</span><span>${rxRef}</span></div>`:''}
+    <hr class="rd"><div style="font-weight:900;font-size:10px;letter-spacing:.5px;margin-bottom:6px">ITEMS</div>
+    ${rows}
+    <hr class="rd">
+    <div class="rr"><span>Subtotal:</span><span>${fmt(sub)}</span></div>
+    ${iD?`<div class="rr"><span>Item Discounts:</span><span style="color:#ef4444">-${fmt(iD)}</span></div>`:''}
+    ${bD?`<div class="rr"><span>Bill Disc (${bP}%):</span><span style="color:#ef4444">-${fmt(bD)}</span></div>`:''}
+    <div class="rcpt-total-box"><div style="font-size:10px;font-weight:700;color:#166534;letter-spacing:.5px;margin-bottom:3px">NET TOTAL</div><div class="big">${fmt(net)}</div></div>
+    <hr class="rd">
+    <div class="rcpt-footer"><div>✅ Thank you for choosing Amwarix Pharmacy</div><div>Exchange within 24 hours with original invoice</div><div style="margin-top:6px;font-size:8px">⚕ Your Health, Our Priority ⚕</div></div>
+  </div>`;
+  showM('Print Invoice',`${receiptHTML}<div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn bp" onclick="doPrint()">🖨 Print Receipt</button><button class="btn bo" onclick="closeM();clrCart()">Close</button></div>`,380);
+}
+function doPrint(){
+  const content=document.getElementById('mB').querySelector('.rcpt');if(!content)return;
+  const pa=document.getElementById('printArea');pa.style.display='block';pa.innerHTML=content.outerHTML;
+  window.print();pa.style.display='none';pa.innerHTML='';closeM();clrCart();
+}
+
+/* ═══ PRESCRIPTIONS ═══ */
+function pgRX(){return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px"><div></div><button class="btn bp" onclick="addRXM()">+ Upload Prescription</button></div>
+<div class="card"><div class="ct">Prescription Records</div><div class="tw"><table class="tbl"><thead><tr><th>RX ID</th><th>Date</th><th>Patient</th><th>Phone</th><th>Doctor</th><th>Hospital</th><th>Medicines</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>${S.prescriptions.map(rx=>`<tr><td class="fw7" style="color:var(--a)">${rx.id}</td><td>${rx.date}</td><td class="fw7">${rx.patient}</td><td>${rx.phone}</td><td style="color:var(--info)">${rx.doctor}</td><td>${rx.hospital}</td><td style="font-size:11.5px">${rx.meds}</td><td>${rx.status==='Dispensed'?'<span class="pill pg">Dispensed</span>':'<span class="pill py">Pending</span>'}</td><td><button class="btn bo xs" onclick="viewRX('${rx.id}')">View</button></td></tr>`).join('')}</tbody></table></div></div>`;}
+function addRXM(){showM('Upload Prescription',`<div class="fr c2"><div class="fg"><label>Patient Name *</label><input id="rxP"></div><div class="fg"><label>Phone</label><input id="rxPh" placeholder="03xx-xxxxxxx"></div></div><div class="fr c2"><div class="fg"><label>Doctor Name *</label><input id="rxD"></div><div class="fg"><label>Hospital/Clinic</label><input id="rxH"></div></div><div class="fr"><div class="fg"><label>Medicines (comma-separated)</label><input id="rxM"></div></div><div class="fr"><div class="fg"><label>Upload Image (optional)</label><div style="border:2px dashed var(--border2);border-radius:10px;padding:18px;text-align:center;background:var(--bg5);cursor:pointer" onclick="document.getElementById('rxFile').click()"><div style="font-size:26px">📋</div><div style="font-size:12px;color:var(--t2);margin-top:4px">Click to upload JPG/PNG/PDF</div><input type="file" id="rxFile" accept="image/*,.pdf" style="display:none"><div id="rxFileName" style="font-size:11px;color:var(--a);margin-top:4px"></div></div></div></div><div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveRX()">Save</button></div>`,500);
+  setTimeout(()=>{const fi=document.getElementById('rxFile');if(fi)fi.onchange=()=>{const fn=document.getElementById('rxFileName');if(fn)fn.textContent='📎 '+fi.files[0]?.name;};},50);}
+async function saveRX(){const id='RX-'+(S.prescriptions.length+1).toString().padStart(3,'0');S.prescriptions.push({id,date:today(),patient:g('rxP'),phone:g('rxPh'),doctor:g('rxD'),hospital:g('rxH'),meds:g('rxM'),status:'Pending'});closeM();await saveAll();setP('prescriptions');}
+function viewRX(id){const rx=S.prescriptions.find(x=>x.id===id);if(!rx)return;showM('Prescription Details',`<div class="fr c2"><div class="fg"><label>Patient</label><input readonly value="${rx.patient}"></div><div class="fg"><label>Doctor</label><input readonly value="${rx.doctor}"></div></div><div class="fr c2"><div class="fg"><label>Phone</label><input readonly value="${rx.phone}"></div><div class="fg"><label>Hospital</label><input readonly value="${rx.hospital}"></div></div><div class="fr"><div class="fg"><label>Medicines</label><input readonly value="${rx.meds}"></div></div><div class="fr"><div class="fg"><label>Status</label><select id="rxSt"><option ${rx.status==='Pending'?'selected':''}>Pending</option><option ${rx.status==='Dispensed'?'selected':''}>Dispensed</option></select></div></div><div class="ma"><button class="btn bo" onclick="closeM()">Close</button><button class="btn bp" onclick="updRX('${rx.id}')">Update</button></div>`);}
+async function updRX(id){const rx=S.prescriptions.find(x=>x.id===id);if(rx)rx.status=g('rxSt');closeM();await saveAll();setP('prescriptions');}
+
+/* ═══ INVENTORY ═══ */
+function pgInv(){return `<div style="display:flex;gap:9px;align-items:center;margin-bottom:13px;flex-wrap:wrap">
+  <input type="text" placeholder="🔍 Search..." style="flex:1;min-width:180px" oninput="fInv(this.value)" id="invQ">
+  <select id="invDF" onchange="fInv(g('invQ'))" style="width:160px"><option value="">All Dosage Forms</option>${DF.map(d=>`<option value="${d.k}">${d.i} ${d.l}</option>`).join('')}</select>
+  <select id="invFl" onchange="fInv(g('invQ'))" style="width:150px"><option value="">All Status</option><option value="controlled">Controlled</option><option value="low">Low Stock</option><option value="expired">Expired</option></select>
+  <button class="btn bp" onclick="addMM()">+ Add Medicine</button>
+  <button class="btn bo" onclick="exportInventory()" title="Export full inventory to Excel/CSV for audit">📊 Export Audit Excel</button>
+</div>
+<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>#</th><th>Medicine</th><th>Dosage Form</th><th>Generic/Salt</th><th>Cat.</th><th>Type</th><th>Batch</th><th>Expiry</th><th>Buy</th><th>Sale</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="invB">${iRows(S.meds)}</tbody></table></div></div>`;}
+function iRows(meds){return meds.map(m=>{const exp=isExp(m),soon=expSoon(m),low=m.stock<=m.min;return `<tr><td style="color:var(--t3)">${m.id}</td><td><div class="fw7">${m.name}</div><div style="font-size:10px;color:var(--t3)">${m.supplier} · ${m.unit}</div></td><td>${dfC(m.dosage)}</td><td style="color:var(--t2)">${m.generic}</td><td>${m.cat}</td><td>${m.narcotic?'<span class="nb2">☠ Narcotic</span>':m.controlled?'<span class="cb">🛡 Ctrl</span>':'<span style="color:var(--t3)">—</span>'}</td><td style="font-size:11.5px">${m.batch}</td><td style="color:${exp?'var(--danger)':soon?'#d97706':'var(--t1)'};font-size:11.5px">${m.expiry}${exp?' 🚫':soon?' ⚠':''}</td><td>${fmt(m.buy)}</td><td class="fw7">${fmt(m.sale)}</td><td style="font-weight:800;color:${low?'var(--danger)':'var(--a)'}">${m.stock}</td><td>${exp?'<span class="pill pr">Expired</span>':soon?'<span class="pill py">Expiring</span>':low?'<span class="pill pr">Low</span>':'<span class="pill pg">OK</span>'}</td><td class="ga"><button class="btn bo xs" onclick="editMM(${m.id})">Edit</button><button class="btn bd xs" onclick="delM(${m.id})">Del</button></td></tr>`;}).join('')||'<tr><td colspan="13" style="text-align:center;padding:20px;color:var(--t3)">No results</td></tr>';}
+function fInv(q){let m=S.meds.filter(x=>!q||(x.name.toLowerCase().includes(q.toLowerCase())||x.generic.toLowerCase().includes(q.toLowerCase())));const df=document.getElementById('invDF')?.value;const fl=document.getElementById('invFl')?.value;if(df)m=m.filter(x=>x.dosage===df);if(fl==='controlled')m=m.filter(x=>x.controlled);else if(fl==='low')m=m.filter(x=>x.stock<=x.min);else if(fl==='expired')m=m.filter(x=>isExp(x)||expSoon(x));const b=document.getElementById('invB');if(b)b.innerHTML=iRows(m);}
+function mFrm(m={}){return `<div class="fr c2"><div class="fg"><label>Medicine Name *</label><input id="mn" value="${m.name||''}"></div><div class="fg"><label>Generic / Salt Name</label><input id="mg" value="${m.generic||''}"></div></div><div class="fr c3"><div class="fg"><label>Category</label><input id="mc" value="${m.cat||''}"></div><div class="fg"><label>Batch No</label><input id="mb" value="${m.batch||''}"></div><div class="fg"><label>Expiry (YYYY-MM)</label><input id="me" value="${m.expiry||''}"></div></div><div class="fr c2"><div class="fg"><label>Dosage Form *</label><select id="mdf">${DF.map(d=>`<option value="${d.k}" ${m.dosage===d.k?'selected':''}>${d.i} ${d.l}</option>`).join('')}</select></div><div class="fg"><label>Pack Unit</label><select id="munit">${['Strip','Box','Bottle','Piece','Ampoule','Tube','Sachet'].map(u=>`<option ${m.unit===u?'selected':''}>${u}</option>`).join('')}</select></div></div><div class="fr c4"><div class="fg"><label>Buy Price</label><input id="mbp" type="number" value="${m.buy||''}"></div><div class="fg"><label>Sale Price</label><input id="msp" type="number" value="${m.sale||''}"></div><div class="fg"><label>Stock</label><input id="ms" type="number" value="${m.stock||''}"></div><div class="fg"><label>Min Stock</label><input id="mms" type="number" value="${m.min||20}"></div></div><div class="fr c2"><div class="fg"><label>Supplier</label><input id="msupp" value="${m.supplier||''}"></div></div><hr class="div"><div style="font-size:11.5px;color:var(--t2);font-weight:700;margin-bottom:8px">🛡 Drug Classification</div><div style="display:flex;gap:20px"><label class="tgl-wrap"><div class="tgl ${m.controlled?'on':''}" id="tC" onclick="this.classList.toggle('on')"></div><span style="font-size:12.5px">Controlled Drug</span></label><label class="tgl-wrap"><div class="tgl ${m.narcotic?'on':''}" id="tN" onclick="this.classList.toggle('on')"></div><span style="font-size:12.5px">Narcotic</span></label></div>`;}
+function addMM(){showM('Add Medicine',`${mFrm()}<div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveM()">Save</button></div>`,620);}
+async function saveM(){const nm={id:Date.now(),name:g('mn'),generic:g('mg'),cat:g('mc'),dosage:g('mdf'),batch:g('mb'),expiry:g('me'),buy:+g('mbp'),sale:+g('msp'),stock:+g('ms'),min:+g('mms'),supplier:g('msupp'),unit:g('munit'),controlled:document.getElementById('tC')?.classList.contains('on'),narcotic:document.getElementById('tN')?.classList.contains('on')};if(!nm.name){alert('Name required!');return;}S.meds.push(nm);closeM();await saveAll();setP('inventory');}
+function editMM(id){const m=S.meds.find(x=>x.id===id);if(!m)return;showM('Edit Medicine',`${mFrm(m)}<div class="ma"><button class="btn bd" onclick="delM(${id});closeM()">Delete</button><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="updM(${id})">Update</button></div>`,620);}
+async function updM(id){const m=S.meds.find(x=>x.id===id);if(!m)return;Object.assign(m,{name:g('mn'),generic:g('mg'),cat:g('mc'),dosage:g('mdf'),batch:g('mb'),expiry:g('me'),buy:+g('mbp'),sale:+g('msp'),stock:+g('ms'),min:+g('mms'),supplier:g('msupp'),unit:g('munit'),controlled:document.getElementById('tC')?.classList.contains('on'),narcotic:document.getElementById('tN')?.classList.contains('on')});closeM();await saveAll();setP('inventory');}
+async function delM(id){if(confirm('Delete this medicine?')){S.meds=S.meds.filter(x=>x.id!==id);await saveAll();setP('inventory');}}
+
+/* ═══ PURCHASE ═══ */
+function pgPO(){return `<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:13px"><div class="g3" style="flex:1;margin-right:12px;gap:11px"><div class="sc sg"><div class="sc-lbl">Total Purchased</div><div class="sc-val" style="font-size:18px">${fmt(S.purchases.reduce((a,b)=>a+b.total,0))}</div></div><div class="sc sy"><div class="sc-lbl">Pending</div><div class="sc-val" style="font-size:18px">${S.purchases.filter(p=>p.status==='Pending').length}</div></div><div class="sc si"><div class="sc-lbl">Total POs</div><div class="sc-val" style="font-size:18px">${S.purchases.length}</div></div></div><button class="btn bp" onclick="addPOM()">+ New Purchase</button></div>
+<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>PO ID</th><th>Date</th><th>Medicine</th><th>Supplier</th><th>Qty</th><th>Free Bonus</th><th>Total</th><th>Status</th></tr></thead>
+<tbody>${S.purchases.map(p=>`<tr><td class="fw7">${p.id}</td><td>${p.date}</td><td>${p.medicine||'—'}</td><td>${p.supplier}</td><td>${p.items}</td><td>${p.bonus>0?`<span style="color:var(--a);font-weight:700">+${p.bonus} free</span>`:'—'}</td><td style="color:var(--a);font-weight:800">${fmt(p.total)}</td><td>${p.status==='Received'?'<span class="pill pg">Received</span>':'<span class="pill py">Pending</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;}
+function addPOM(){showM('New Purchase Order',`<div class="al al-g mb">💡 Select existing medicine — stock auto-updates on save.</div><div class="fr c2"><div class="fg"><label>Medicine *</label><select id="pMed" onchange="poSel()">${S.meds.map(m=>`<option value="${m.id}">${m.name} (${m.unit}) · Stock: ${m.stock}</option>`).join('')}</select></div><div class="fg"><label>Supplier</label><select id="pSup">${S.suppliers.map(s=>`<option>${s.name}</option>`).join('')}</select></div></div><div class="fr c2"><div class="fg"><label>Invoice No</label><input id="pInv" placeholder="SUP-XXXX"></div><div class="fg"><label>Date</label><input id="pDt" type="date" value="${today()}"></div></div><div class="fr c4"><div class="fg"><label>Qty Ordered</label><input id="pQty" type="number" value="1" min="1" oninput="calcPO()"></div><div class="fg"><label>Free Bonus</label><input id="pBon" type="number" value="0" min="0" oninput="calcPO()"></div><div class="fg"><label>Buy Price</label><input id="pBuy" type="number" oninput="calcPO()"></div><div class="fg"><label>Sale Price</label><input id="pSl" type="number"></div></div><div class="fr c3"><div class="fg"><label>Discount %</label><input id="pDsc" type="number" value="0" oninput="calcPO()"></div><div class="fg"><label>Batch No</label><input id="pBch"></div><div class="fg"><label>Expiry (YYYY-MM)</label><input id="pExp"></div></div><div class="fr"><div class="fg"><label>Total Amount (auto)</label><input id="pTot" type="number"></div></div><div id="bonInfo" style="display:none" class="al al-g"><span>🎁</span><div id="bonTxt"></div></div><div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="savePO()">Save & Update Stock</button></div>`,600);setTimeout(()=>poSel(),50);}
+function poSel(){const m=S.meds.find(x=>x.id==g('pMed'));if(m){const sp=document.getElementById('pSl');const sb=document.getElementById('pBuy');if(sp)sp.value=m.sale;if(sb&&!sb.value)sb.value=m.buy;const ss=document.getElementById('pSup');if(ss)for(let i=0;i<ss.options.length;i++)if(ss.options[i].text===m.supplier){ss.selectedIndex=i;break;}}calcPO();}
+function calcPO(){const q=parseInt(g('pQty'))||0;const bon=parseInt(g('pBon'))||0;const buy=parseFloat(g('pBuy'))||0;const dsc=parseFloat(g('pDsc'))||0;const tot=Math.round(q*buy*(1-dsc/100));const t=document.getElementById('pTot');if(t)t.value=tot;const bi=document.getElementById('bonInfo');const bt=document.getElementById('bonTxt');if(bi&&bt){if(bon>0){bi.style.display='flex';bt.innerHTML=`<b>${bon} unit(s) FREE!</b> Total received: ${q+bon} units`;}else bi.style.display='none';}}
+async function savePO(){const medId=g('pMed');const m=S.meds.find(x=>x.id==medId);if(!m){alert('Select medicine!');return;}const q=parseInt(g('pQty'))||0;const bon=parseInt(g('pBon'))||0;m.stock+=q+bon;if(+g('pBuy'))m.buy=+g('pBuy');if(+g('pSl'))m.sale=+g('pSl');if(g('pBch'))m.batch=g('pBch');if(g('pExp'))m.expiry=g('pExp');S.purchases.push({id:'PO-'+(S.purchases.length+1).toString().padStart(3,'0'),date:g('pDt'),supplier:g('pSup'),invoice:g('pInv')||'—',items:q,bonus:bon,total:+g('pTot'),status:'Received',medicine:m.name});closeM();await saveAll();alert(`✅ ${m.name}: +${q+bon} units. New stock: ${m.stock}`);setP('purchase');}
+
+/* ═══ CONTROLLED DRUGS ═══ */
+function pgCD(){const cds=S.meds.filter(m=>m.controlled||m.narcotic);return `<div class="g3 mb"><div class="sc sp"><div class="sc-lbl">Controlled</div><div class="sc-val">${cds.length}</div></div><div class="sc sr"><div class="sc-lbl">Narcotics</div><div class="sc-val">${S.meds.filter(m=>m.narcotic).length}</div></div><div class="sc sy"><div class="sc-lbl">CD Transactions</div><div class="sc-val">${S.cdLog.length}</div></div></div>
+<div class="card mb"><div class="ct">Controlled Inventory</div><div class="tw"><table class="tbl"><thead><tr><th>Medicine</th><th>Dosage</th><th>Schedule</th><th>Batch</th><th>Expiry</th><th>Stock</th></tr></thead><tbody>${cds.map(m=>`<tr><td class="fw7">${m.name}</td><td>${dfC(m.dosage)}</td><td>${m.narcotic?'<span class="nb2">☠ Narcotic</span>':'<span class="cb">🛡 Controlled</span>'}</td><td>${m.batch}</td><td>${m.expiry}</td><td style="font-weight:800;color:${m.stock<=m.min?'var(--danger)':'var(--a)'}">${m.stock}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div class="ct" style="margin:0">Dispensing Register</div><div class="ga"><button class="btn bpp sm" onclick="addCDM()">+ Entry</button><button class="btn bo sm" onclick="dlCSV('CD_Register_'+today(),['Date','Time','Medicine','Qty','Invoice','Patient','CNIC','Prescription','By'],S.cdLog.map(c=>[c.date,c.time,c.medicine,c.qty,c.invoice,c.patient,c.cnic,c.prescription,c.by]))">📥 Export</button></div></div>
+<div class="tw"><table class="tbl"><thead><tr><th>Date</th><th>Medicine</th><th>Qty</th><th>Patient</th><th>CNIC</th><th>Prescription</th><th>Invoice</th><th>By</th></tr></thead><tbody>${S.cdLog.map(c=>`<tr><td>${c.date}<br><span style="font-size:10px;color:var(--t3)">${c.time}</span></td><td class="fw7">${c.medicine}</td><td>${c.qty}</td><td>${c.patient}</td><td style="font-family:monospace;font-size:11px">${c.cnic}</td><td>${c.prescription}</td><td style="color:var(--info)">${c.invoice}</td><td>${c.by}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--t3)">No entries</td></tr>'}</tbody></table></div></div>`;}
+function addCDM(){const cdO=S.meds.filter(m=>m.controlled||m.narcotic).map(m=>`<option>${m.name}</option>`).join('');showM('Add CD Entry',`<div class="fr c2"><div class="fg"><label>Medicine</label><select id="cdM">${cdO}</select></div><div class="fg"><label>Qty</label><input id="cdQ" type="number" value="1" min="1"></div></div><div class="fr c2"><div class="fg"><label>Patient Name *</label><input id="cdPN"></div><div class="fg"><label>CNIC *</label><input id="cdCN2"></div></div><div class="fr c2"><div class="fg"><label>Prescription</label><input id="cdPR2"></div><div class="fg"><label>Invoice Ref</label><input id="cdIV"></div></div><div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveCDL()">Save</button></div>`,500);}
+async function saveCDL(){S.cdLog.push({id:Date.now(),date:today(),time:new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'}),medicine:g('cdM'),qty:+g('cdQ'),invoice:g('cdIV')||'—',patient:g('cdPN'),cnic:g('cdCN2'),prescription:g('cdPR2')||'—',by:S.user.name});closeM();await saveAll();setP('controlled');}
+
+/* ═══ SUPPLIER ═══ */
+function pgSup(){return `<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn bp" onclick="addSupM()">+ Add Supplier</button></div>
+<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Address</th><th>Credit Days</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>${S.suppliers.map(s=>`<tr><td class="fw7">${s.name}</td><td>${s.contact}</td><td>${s.phone}</td><td>${s.address}</td><td>${s.credit}d</td><td style="font-weight:800;color:${s.balance>0?'var(--danger)':'var(--a)'}">${fmt(s.balance)}</td><td>${s.status==='Active'?'<span class="pill pg">Active</span>':'<span class="pill pr">Inactive</span>'}</td><td class="ga"><button class="btn bo xs" onclick="editSupM(${s.id})">Edit</button><button class="btn bd xs" onclick="delSup(${s.id})">Del</button></td></tr>`).join('')}</tbody></table></div></div>`;}
+function sFrm(s={}){return `<div class="fr c2"><div class="fg"><label>Name</label><input id="sn" value="${s.name||''}"></div><div class="fg"><label>Contact</label><input id="sc" value="${s.contact||''}"></div></div><div class="fr c2"><div class="fg"><label>Phone</label><input id="sp" value="${s.phone||''}"></div><div class="fg"><label>Credit Days</label><input id="scr" type="number" value="${s.credit||30}"></div></div><div class="fr"><div class="fg"><label>Address</label><input id="sa" value="${s.address||''}"></div></div>`;}
+function addSupM(){showM('Add Supplier',`${sFrm()}<div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveSup()">Save</button></div>`);}
+function editSupM(id){const s=S.suppliers.find(x=>x.id===id);if(!s)return;showM('Edit Supplier',`${sFrm(s)}<div class="ma"><button class="btn bd" onclick="delSup(${id});closeM()">Delete</button><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="updSup(${id})">Update</button></div>`);}
+async function saveSup(){S.suppliers.push({id:Date.now(),name:g('sn'),contact:g('sc'),phone:g('sp'),address:g('sa'),credit:+g('scr'),balance:0,status:'Active'});closeM();await saveAll();setP('supplier');}
+async function updSup(id){const s=S.suppliers.find(x=>x.id===id);if(!s)return;Object.assign(s,{name:g('sn'),contact:g('sc'),phone:g('sp'),address:g('sa'),credit:+g('scr')});closeM();await saveAll();setP('supplier');}
+async function delSup(id){if(confirm('Delete?')){S.suppliers=S.suppliers.filter(x=>x.id!==id);await saveAll();setP('supplier');}}
+
+/* ═══ LOOSE ═══ */
+function pgLoose(){return `<div class="card mb"><div class="ct">Loose Sale</div><div class="fr c4"><div class="fg"><label>Medicine</label><select id="lM">${S.meds.filter(m=>['tablet','capsule'].includes(m.dosage)).map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select></div><div class="fg"><label>Units/Pack</label><input id="lU" type="number" value="10" min="1"></div><div class="fg"><label>Qty (tablets)</label><input id="lQ" type="number" value="1" min="1"></div><div class="fg"><label>Unit Price</label><input id="lP" type="number" oninput="calcL()"></div></div><div style="display:flex;align-items:center;gap:10px"><button class="btn bo sm" onclick="calcL()">Calculate</button><div id="lTot" style="font-size:13px;color:var(--a);font-weight:700"></div><button class="btn bp sm" onclick="saveL()">Save</button></div></div>
+<div class="card"><div class="ct">Loose Transactions</div>${S.looseSales.length?`<div class="tw"><table class="tbl"><thead><tr><th>Date</th><th>Medicine</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>By</th></tr></thead><tbody>${S.looseSales.map(l=>`<tr><td>${l.date}</td><td>${l.medicine}</td><td>${l.qty}</td><td>${fmt(l.up)}</td><td style="color:var(--a);font-weight:800">${fmt(l.total)}</td><td>${l.by}</td></tr>`).join('')}</tbody></table></div>`:'<div class="al al-g">No loose transactions yet</div>'}</div>`;}
+function calcL(){const m=S.meds.find(x=>x.id==g('lM'));if(!m)return;const u=+g('lU')||10;const q=+g('lQ')||1;const up=g('lP')?+g('lP'):+(m.sale/u).toFixed(2);if(!g('lP')){const e=document.getElementById('lP');if(e)e.value=up.toFixed(2);}const e=document.getElementById('lTot');if(e)e.textContent=`Total: ${fmt((up*q).toFixed(0))}`;}
+async function saveL(){const m=S.meds.find(x=>x.id==g('lM'));const q=+g('lQ');const up=+g('lP');if(!m||!up){alert('Fill all!');return;}S.looseSales.push({date:today(),medicine:m.name,qty:q,up,total:q*up,by:S.user.name});await saveAll();alert('✅ Saved!');setP('loose');}
+
+/* ═══ BUNDLES ═══ */
+function pgBundles(){return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px"><div></div><button class="btn bp" onclick="addBundleM()">+ Add Bundle/Scheme</button></div>
+<div class="card"><div class="ct">Active Bundles & Schemes</div><div class="tw"><table class="tbl"><thead><tr><th>Name</th><th>Type</th><th>Medicine</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>${S.bundles.map((b,i)=>`<tr><td class="fw7">${b.name}</td><td>${b.type==='b2g1'?'<span class="pill pg">B2G1</span>':'<span class="pill py">Discount</span>'}</td><td>${b.medicine}</td><td>${b.type==='b2g1'?'Buy 2 Get 1 Free':`${b.discount||0}% off`}</td><td>${b.active?'<span class="pill pg">Active</span>':'<span class="pill pr">Inactive</span>'}</td><td class="ga"><button class="btn bo xs" onclick="toggleBundle(${i})">${b.active?'Disable':'Enable'}</button><button class="btn bd xs" onclick="delBundle(${i})">Del</button></td></tr>`).join('')}</tbody></table></div></div>`;}
+function addBundleM(){showM('Add Bundle/Scheme',`<div class="fr"><div class="fg"><label>Scheme Name</label><input id="bN"></div></div><div class="fr c2"><div class="fg"><label>Type</label><select id="bT"><option value="b2g1">Buy 2 Get 1 Free</option><option value="discount">Discount %</option></select></div><div class="fg"><label>Medicine</label><select id="bM">${S.meds.map(m=>`<option>${m.name}</option>`).join('')}</select></div></div><div class="fr"><div class="fg"><label>Discount %</label><input id="bD" type="number" value="0" min="0" max="100"></div></div><div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveBundle()">Save</button></div>`);}
+async function saveBundle(){S.bundles.push({id:Date.now(),name:g('bN'),type:g('bT'),medicine:g('bM'),discount:+g('bD'),active:true});closeM();await saveAll();setP('bundles');}
+async function toggleBundle(i){S.bundles[i].active=!S.bundles[i].active;await saveAll();setP('bundles');}
+async function delBundle(i){if(confirm('Delete?')){S.bundles.splice(i,1);await saveAll();setP('bundles');}}
+
+/* ═══ RETURNS ═══ */
+function pgRet(){return `<div class="tabs" id="rTabs"><div class="tab active" data-rt="sr">Sales Return</div><div class="tab" data-rt="pr">Purchase Return</div></div>
+<div id="rCont"><div class="card"><div class="ct">Sales Return</div><div class="fr c3"><div class="fg"><label>Invoice #</label><input placeholder="INV-xxxx"></div><div class="fg"><label>Product</label><input></div><div class="fg"><label>Qty</label><input type="number" value="1"></div></div><div class="fr c2"><div class="fg"><label>Reason</label><input></div><div class="fg"><label>Refund</label><input type="number"></div></div><button class="btn bp">Process Return</button></div></div>`;}
+
+/* ═══ ACCOUNTS ═══ */
+function pgAcc(){const r=S.sales.reduce((a,b)=>a+b.total,0);const d=S.sales.reduce((a,b)=>a+(b.discount||0),0);const ex=S.expenses.reduce((a,b)=>a+b.amount,0);return `<div class="g4 mb"><div class="sc sg"><div class="sc-lbl">Revenue</div><div class="sc-val">${fmt(r)}</div></div><div class="sc sy"><div class="sc-lbl">Discounts</div><div class="sc-val">${fmt(d)}</div></div><div class="sc sr"><div class="sc-lbl">Expenses</div><div class="sc-val">${fmt(ex)}</div></div><div class="sc si"><div class="sc-lbl">Net Profit</div><div class="sc-val">${fmt(r-ex)}</div></div></div>
+<div class="g2"><div class="card"><div class="ct">Cash Book</div><div class="tw"><table class="tbl"><thead><tr><th>Invoice</th><th>Date</th><th>Cashier</th><th>Total</th></tr></thead><tbody>${S.sales.slice(-8).reverse().map(s=>`<tr><td class="fw7">${s.id}</td><td>${s.date}</td><td>${s.cashier}</td><td style="color:var(--a);font-weight:800">${fmt(s.total)}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="card"><div class="ct">Supplier Ledger</div><div class="tw"><table class="tbl"><thead><tr><th>Supplier</th><th>Purchases</th><th>Balance</th></tr></thead><tbody>${S.suppliers.map(s=>`<tr><td class="fw7">${s.name}</td><td>${fmt(S.purchases.filter(p=>p.supplier===s.name).reduce((a,b)=>a+b.total,0))}</td><td style="font-weight:800;color:${s.balance>0?'var(--danger)':'var(--a)'}">${fmt(s.balance)}</td></tr>`).join('')}</tbody></table></div></div></div>`;}
+
+/* ═══ EXPENSES ═══ */
+function pgExp(){const tot=S.expenses.reduce((a,b)=>a+b.amount,0);return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div class="sc sr" style="padding:12px 16px"><div class="sc-lbl">Total Expenses</div><div class="sc-val" style="font-size:18px">${fmt(tot)}</div></div><button class="btn bp" onclick="addExpM()">+ Add</button></div>
+<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>By</th><th></th></tr></thead>
+<tbody>${S.expenses.map((e,i)=>`<tr><td>${e.date}</td><td>${e.cat}</td><td>${e.desc}</td><td style="color:var(--danger);font-weight:800">${fmt(e.amount)}</td><td>${e.by}</td><td><button class="btn bd xs" onclick="delExp(${i})">Del</button></td></tr>`).join('')}</tbody></table></div></div>`;}
+function addExpM(){showM('Add Expense',`<div class="fr c2"><div class="fg"><label>Category</label><select id="eC"><option>Utilities</option><option>Salary</option><option>Maintenance</option><option>Rent</option><option>Miscellaneous</option></select></div><div class="fg"><label>Amount</label><input id="eA" type="number"></div></div><div class="fr"><div class="fg"><label>Description</label><input id="eD"></div></div><div class="fr"><div class="fg"><label>Date</label><input id="eDt" type="date" value="${today()}"></div></div><div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveExp()">Save</button></div>`);}
+async function saveExp(){S.expenses.push({date:g('eDt'),cat:g('eC'),desc:g('eD'),amount:+g('eA'),by:S.user.name});closeM();await saveAll();setP('expenses');}
+async function delExp(i){if(confirm('Delete?')){S.expenses.splice(i,1);await saveAll();setP('expenses');}}
+
+/* ═══ REPORTS ═══ */
+function pgRep(){return `<div class="card mb"><div class="ct">Quick Reports</div>
+<div class="g3" style="gap:10px;margin-bottom:16px">${[['📊','Shift-wise'],['📅','Daily Sales'],['📆','Weekly'],['🗓','Monthly'],['📁','Yearly'],['💊','CD Register']].map(([ic,nm],i)=>`<div class="sc ${['sg','si','sy','sp','sr','sw'][i]}" style="cursor:pointer;text-align:center;padding:14px" onclick="genRep('${nm}')"><div style="font-size:26px;margin-bottom:6px">${ic}</div><div style="font-weight:800;font-size:12.5px">${nm}</div></div>`).join('')}</div>
+<div class="ct">Custom Range</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+<div class="fg" style="min-width:130px"><label>From</label><input type="date" id="rF" value="2025-04-01"></div>
+<div class="fg" style="min-width:130px"><label>To</label><input type="date" id="rT" value="${today()}"></div>
+<div class="fg" style="min-width:160px"><label>Report Type</label><select id="rTp"><option>Sales</option><option>Purchases</option><option>Inventory</option><option>Expenses</option><option>CD Register</option></select></div>
+<button class="btn bp" onclick="genCR()" style="align-self:flex-end">📥 Export CSV</button></div></div>
+<div class="card"><div class="ct">Sales Preview</div><div class="tw"><table class="tbl"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Doctor</th><th>Cashier</th><th>Shift</th><th>Discount</th><th>Total</th></tr></thead>
+<tbody>${S.sales.map(s=>`<tr><td class="fw7">${s.id}</td><td>${s.date}</td><td>${s.customer||'Walk-in'}</td><td style="color:var(--info)">${s.doctor||'—'}</td><td>${s.cashier}</td><td>${spill(s.shift)}</td><td style="color:var(--danger)">${fmt(s.discount||0)}</td><td style="color:var(--a);font-weight:800">${fmt(s.total)}</td></tr>`).join('')}</tbody></table></div></div>`;}
+function genRep(n){if(n==='CD Register'){dlCSV('CD_Register_'+today(),['Date','Time','Medicine','Qty','Invoice','Patient','CNIC','By'],S.cdLog.map(c=>[c.date,c.time,c.medicine,c.qty,c.invoice,c.patient,c.cnic,c.by]));return;}dlCSV(n+'_'+today(),['Invoice','Date','Customer','Doctor','Cashier','Shift','Total'],S.sales.map(s=>[s.id,s.date,s.customer||'Walk-in',s.doctor||'—',s.cashier,s.shift,s.total]));}
+function genCR(){const f=g('rF'),t=g('rT'),tp=g('rTp');if(tp==='CD Register'){genRep('CD Register');return;}if(tp==='Inventory'){exportInventory();return;}if(tp==='Expenses'){dlCSV('Expenses_'+today(),['Date','Category','Description','Amount','By'],S.expenses.map(e=>[e.date,e.cat,e.desc,e.amount,e.by]));return;}if(tp==='Purchases'){dlCSV('Purchases_'+today(),['PO ID','Date','Medicine','Supplier','Qty','Bonus','Total'],S.purchases.map(p=>[p.id,p.date,p.medicine||'—',p.supplier,p.items,p.bonus||0,p.total]));return;}dlCSV(`${tp}_${f}_to_${t}`,['Invoice','Date','Customer','Doctor','Cashier','Shift','Total'],S.sales.filter(s=>s.date>=f&&s.date<=t).map(s=>[s.id,s.date,s.customer||'Walk-in',s.doctor||'—',s.cashier,s.shift,s.total]));}
+
+/* ═══ ANALYTICS ═══ */
+function pgAna(){return `<div class="g2 mb"><div class="card"><div class="ct">Daily Sales This Week</div><canvas id="c1" height="180"></canvas></div><div class="card"><div class="ct">Shift Revenue</div><canvas id="c2" height="180"></canvas></div></div>
+<div class="g2"><div class="card"><div class="ct">Top Products</div>
+${[['Panadol 500mg',780,'tablet'],['Brufen 400mg',620,'tablet'],['Metformin 500mg',540,'tablet'],['Augmentin 625mg',420,'tablet'],['Calpol Syrup',310,'syrup']].map(([n,v,d])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:12px">${n} ${dfC(d)}</span><span style="color:var(--a);font-weight:800;font-size:12px">${fmt(v)}</span></div><div class="pb"><div class="pbi" style="width:${Math.round(v/780*100)}%;background:linear-gradient(90deg,#16a34a,#4ade80)"></div></div></div>`).join('')}
+</div><div class="card"><div class="ct">Monthly Revenue</div><canvas id="c3" height="210"></canvas></div></div>`;}
+
+/* ═══ SMART SUGGESTIONS ═══ */
+function pgSmart(){const fast=S.meds.filter(m=>m.stock<m.min*2).slice(0,3);const slow=S.meds.filter(m=>m.stock>m.min*5).slice(0,3);return `
+<div class="g2 mb"><div class="card"><div class="ct">🔥 Fast-Moving — Restock</div>
+${fast.map(m=>`<div class="smart-badge"><span>📈</span><div><strong>${m.name}</strong> is selling fast!<br><span style="font-size:11px">Stock: ${m.stock} ${m.unit} — Stock badhao</span><br><button class="btn bp xs" style="margin-top:4px" onclick="setP('purchase')">→ Purchase Order</button></div></div>`).join('')||'<div class="al al-g">All stocks healthy</div>'}</div>
+<div class="card"><div class="ct">🐢 Slow-Moving — Apply Discount</div>
+${slow.map(m=>`<div class="smart-badge warn"><span>📉</span><div><strong>${m.name}</strong> overstocked<br><span style="font-size:11px">Yeh item slow hai, discount lagao — Stock: ${m.stock}</span><br><button class="btn by xs" style="margin-top:4px" onclick="setP('bundles')">→ Add Scheme</button></div></div>`).join('')||'<div class="al al-g">No slow items</div>'}</div></div>
+<div class="g2 mb"><div class="card"><div class="ct">🤖 AI Demand Prediction</div>
+<div class="smart-badge"><span>🔮</span><div><strong>Panadol 500mg</strong> — High demand next week<br><span style="font-size:11px">Seasonal flu trend detected</span></div></div>
+<div class="smart-badge info"><span>📊</span><div><strong>Metformin 500mg</strong> — Steady demand<br><span style="font-size:11px">Regular diabetic patients pattern</span></div></div></div>
+<div class="card"><div class="ct">🔄 Salt-Based Alternatives</div>
+<div class="al al-b mb">Search by generic/salt name in POS to auto-find alternatives.</div>
+${[['Paracetamol',S.meds.filter(m=>m.generic.includes('Paracetamol'))],['Ibuprofen',S.meds.filter(m=>m.generic.includes('Ibuprofen'))]].map(([salt,alts])=>`<div style="margin-bottom:10px"><div style="font-weight:700;font-size:12px;color:var(--t2);margin-bottom:5px">Salt: ${salt}</div>${alts.map(a=>`<span style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:11.5px;margin-right:5px;display:inline-block">${a.name}</span>`).join('')}</div>`).join('')}
+</div></div>
+<div class="card"><div class="ct">🛒 Auto Purchase Suggestions</div><div class="tw"><table class="tbl"><thead><tr><th>Medicine</th><th>Current Stock</th><th>Suggested Order</th><th>Action</th></tr></thead><tbody>
+${S.meds.filter(m=>m.stock<=m.min*1.5).map(m=>`<tr><td class="fw7">${m.name}</td><td style="color:var(--danger)">${m.stock}</td><td><span style="color:var(--a);font-weight:700">Order ${Math.max(0,Math.round(m.min*2)-m.stock)} units</span></td><td><button class="btn bp xs" onclick="setP('purchase')">Order</button></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--t3);padding:14px">All stocks sufficient</td></tr>'}</tbody></table></div></div>`;}
+
+/* ═══ DOCTORS ═══ */
+function pgDr(){return `<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn bp" onclick="addDocM()">+ Add Doctor</button></div>
+<div class="g3 mb">${S.doctors.map(d=>`<div class="sc sg"><div class="sc-ico">👨‍⚕️</div><div class="sc-lbl">${d.name}</div><div class="sc-val" style="font-size:17px">${fmt(d.sales)}</div><div class="sc-sub">${d.hospital} · ${d.scripts} scripts</div></div>`).join('')}</div>
+<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Doctor</th><th>Hospital</th><th>Scripts</th><th>Total Sales</th><th>Top Medicine</th></tr></thead>
+<tbody>${S.doctors.map(d=>`<tr><td class="fw7" style="color:var(--info)">${d.name}</td><td>${d.hospital}</td><td>${d.scripts}</td><td style="color:var(--a);font-weight:800">${fmt(d.sales)}</td><td>${d.topMed}</td></tr>`).join('')}</tbody></table></div></div>`;}
+function addDocM(){showM('Add Doctor',`<div class="fr c2"><div class="fg"><label>Doctor Name</label><input id="dN"></div><div class="fg"><label>Hospital</label><input id="dH"></div></div><div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveDoc()">Save</button></div>`);}
+async function saveDoc(){S.doctors.push({name:g('dN'),hospital:g('dH'),sales:0,scripts:0,topMed:'—'});closeM();await saveAll();setP('doctors');}
+
+/* ═══ PERFORMANCE ═══ */
+function pgPerf(){return `<div class="g2">${S.users.map(u=>`<div class="card"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#4ade80);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff">${ini(u.name)}</div><div><div style="font-size:14px;font-weight:800">${u.name}</div><div style="font-size:12px;color:var(--t2)">${u.role}</div></div><span class="pill ${u.status==='Active'?'pg':'pr'}" style="margin-left:auto">${u.status}</span></div><div class="g2" style="gap:8px;margin-bottom:10px"><div class="sc sg" style="padding:10px"><div class="sc-lbl">Sales</div><div class="sc-val" style="font-size:17px">${fmt(u.sales||0)}</div></div><div class="sc ${u.returns>0?'sr':'sg'}" style="padding:10px"><div class="sc-lbl">Returns</div><div class="sc-val" style="font-size:17px">${u.returns||0}</div></div></div></div>`).join('')}</div>`;}
+
+/* ═══ SHIFT CONSOLE ═══ */
+function pgShifts(){return `<div class="card mb"><div class="ct">Current Shift Status</div><div class="g3">
+${S.shifts.map((sh,i)=>`<div class="shift-card ${sh.status==='active'?'active':''}"><div class="sh-ico">${sh.icon}</div><h3>${sh.name} Shift</h3><p>${sh.time}</p><div class="sh-staff">Staff: ${sh.staff.join(', ')}</div><span class="sh-time ${sh.status==='active'?'active-t':sh.status==='scheduled'?'open':'closed'}">${sh.status==='active'?'● Active Now':sh.status==='scheduled'?'Scheduled':'Closed'}</span>
+<div style="margin-top:8px">
+${sh.cashOpen!==null?`<div style="font-size:11px;${sh.status==='active'?'color:#fff':'color:var(--t2)'}">Open: ${fmt(sh.cashOpen)}</div>`:''}
+${sh.cashClose!==null?`<div style="font-size:11px;${sh.status==='active'?'color:#fff':'color:var(--t2)'}">Close: ${fmt(sh.cashClose)}</div>`:''}
+</div>
+${sh.status!=='active'?`<button class="btn bp sm" style="margin-top:10px;width:100%;justify-content:center" onclick="openShift(${i})">Open Shift</button>`:`<button class="btn bd sm" style="margin-top:10px;width:100%;justify-content:center;background:#ef4444;color:#fff;border-color:#dc2626" onclick="closeShift(${i})">Close Shift</button>`}
+</div>`).join('')}
+</div></div>
+<div class="g2">
+<div class="card"><div class="ct">Open Shift</div>
+<div class="fr c2"><div class="fg"><label>Shift</label><select id="shSel">${S.shifts.map(sh=>`<option>${sh.name}</option>`).join('')}</select></div><div class="fg"><label>Opening Cash</label><input id="shCash" type="number" value="0"></div></div>
+<div class="fr c2"><div class="fg"><label>Staff</label><select id="shStaff">${S.users.filter(u=>u.status==='Active').map(u=>`<option>${u.name}</option>`).join('')}</select></div><div class="fg"><label>Counter No</label><input id="shCounter" value="01"></div></div>
+<button class="btn bp" onclick="openShiftForm()">✅ Open Shift</button>
+</div>
+<div class="card"><div class="ct">Close Shift</div>
+<div class="fr c2"><div class="fg"><label>Shift</label><select id="shCloseSel">${S.shifts.map(sh=>`<option>${sh.name}</option>`).join('')}</select></div><div class="fg"><label>Closing Cash</label><input id="shCloseCash" type="number"></div></div>
+<div class="fr"><div class="fg"><label>Handover Notes</label><input id="shNotes" placeholder="Notes..."></div></div>
+<button class="btn bd" onclick="closeShiftForm()">🔒 Close Shift</button>
+</div></div>
+<div class="card" style="margin-top:13px"><div class="ct">Shift Summary Today</div><div class="tw"><table class="tbl"><thead><tr><th>Shift</th><th>Status</th><th>Staff</th><th>Opening Cash</th><th>Closing Cash</th><th>Sales Today</th></tr></thead><tbody>
+${S.shifts.map(sh=>{const t=S.sales.filter(s=>s.shift===sh.name&&s.date===today()).reduce((a,b)=>a+b.total,0);return `<tr><td class="fw7">${sh.icon} ${sh.name}</td><td>${sh.status==='active'?'<span class="pill pg">Active</span>':sh.status==='scheduled'?'<span class="pill py">Scheduled</span>':'<span class="pill pr">Closed</span>'}</td><td>${sh.staff.join(', ')}</td><td>${sh.cashOpen!==null?fmt(sh.cashOpen):'—'}</td><td>${sh.cashClose!==null?fmt(sh.cashClose):'—'}</td><td style="color:var(--a);font-weight:800">${fmt(t)}</td></tr>`;}).join('')}
+</tbody></table></div></div>`;}
+async function openShift(i){S.shifts.forEach(s=>s.status='closed');S.shifts[i].status='active';S.shifts[i].cashOpen=0;await saveAll();setP('shifts');}
+async function closeShift(i){S.shifts[i].status='closed';S.shifts[i].cashClose=0;await saveAll();setP('shifts');}
+async function openShiftForm(){const n=g('shSel');const sh=S.shifts.find(x=>x.name===n);if(sh){S.shifts.forEach(s=>s.status=(s.name===n?'active':'closed'));sh.cashOpen=+g('shCash');sh.staff=[g('shStaff')];}S.user.shift=n;document.getElementById('shPill').textContent=(n==='Morning'?'🌅':n==='Evening'?'🌆':'🌙')+' '+n;document.getElementById('sRl').textContent=S.user.role+' · '+n;await saveAll();alert(`✅ ${n} Shift opened!`);setP('shifts');}
+async function closeShiftForm(){const n=g('shCloseSel');const sh=S.shifts.find(x=>x.name===n);if(sh){sh.status='closed';sh.cashClose=+g('shCloseCash');}await saveAll();alert(`✅ ${n} Shift closed!`);setP('shifts');}
+
+/* ═══ CUSTOMERS ═══ */
+function pgCust(){return `<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn bp" onclick="addCustM()">+ Add Customer</button></div>
+<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Name</th><th>Phone</th><th>CNIC</th><th>Visits</th><th>Last Visit</th><th>Total Spent</th><th>Doctor</th><th>Actions</th></tr></thead>
+<tbody>${S.customers.map((c,i)=>`<tr><td class="fw7">${c.name}</td><td>${c.phone}</td><td style="font-family:monospace;font-size:11px">${c.cnic}</td><td>${c.visits}</td><td>${c.lastVisit}</td><td style="color:var(--a);font-weight:800">${fmt(c.total)}</td><td style="color:var(--info)">${c.doctor||'—'}</td><td><button class="btn bo xs" onclick="custHist(${i})">History</button></td></tr>`).join('')}</tbody></table></div></div>`;}
+function addCustM(){showM('Add Customer',`<div class="fr c2"><div class="fg"><label>Name</label><input id="cnN"></div><div class="fg"><label>Phone</label><input id="cnP"></div></div><div class="fr c2"><div class="fg"><label>CNIC</label><input id="cnC"></div><div class="fg"><label>Doctor</label><input id="cnD"></div></div><div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveCust()">Save</button></div>`);}
+async function saveCust(){S.customers.push({id:Date.now(),name:g('cnN'),phone:g('cnP'),cnic:g('cnC'),visits:0,lastVisit:'—',total:0,doctor:g('cnD')});closeM();await saveAll();setP('customers');}
+function custHist(i){const c=S.customers[i];const h=S.sales.filter(s=>s.customer===c.name);showM(`${c.name} — History`,`<div class="g2 mb"><div class="sc sg"><div class="sc-lbl">Visits</div><div class="sc-val">${c.visits}</div></div><div class="sc si"><div class="sc-lbl">Total Spent</div><div class="sc-val" style="font-size:16px">${fmt(c.total)}</div></div></div><div class="tw"><table class="tbl"><thead><tr><th>Invoice</th><th>Date</th><th>Doctor</th><th>Total</th></tr></thead><tbody>${h.map(s=>`<tr><td>${s.id}</td><td>${s.date}</td><td>${s.doctor||'—'}</td><td>${fmt(s.total)}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;padding:12px;color:var(--t3)">No records</td></tr>'}</tbody></table></div><div class="ma"><button class="btn bo" onclick="closeM()">Close</button></div>`,460);}
+
+/* ═══ ATTENDANCE ═══ */
+function pgAtt(){return `<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div class="g3" style="flex:1;margin-right:12px;gap:11px"><div class="sc sg"><div class="sc-lbl">Present Today</div><div class="sc-val">${S.attendance.filter(a=>a.date===today()&&a.status==='Present').length}</div></div><div class="sc sr"><div class="sc-lbl">Absent</div><div class="sc-val">${S.attendance.filter(a=>a.date===today()&&a.status==='Absent').length}</div></div><div class="sc si"><div class="sc-lbl">Total Staff</div><div class="sc-val">${S.users.length}</div></div></div><div class="ga"><button class="btn bp" onclick="markAttM()">+ Mark</button><button class="btn bo sm" onclick="dlCSV('Attendance_'+today(),['User','Role','Date','Shift','In','Out','Status'],S.attendance.map(a=>[a.user,a.role,a.date,a.shift,a.in,a.out,a.status]))">📥 Export</button></div></div>
+<div class="card"><div class="ct">Attendance Log</div><div class="tw"><table class="tbl"><thead><tr><th>Staff</th><th>Role</th><th>Date</th><th>Shift</th><th>Time In</th><th>Time Out</th><th>Status</th></tr></thead>
+<tbody>${S.attendance.map(a=>`<tr><td class="fw7">${a.user}</td><td style="color:var(--t2)">${a.role}</td><td>${a.date}</td><td>${spill(a.shift)}</td><td style="color:var(--a)">${a.in}</td><td style="color:var(--t2)">${a.out}</td><td>${a.status==='Present'?'<span class="pill pg">Present</span>':a.status==='Absent'?'<span class="pill pr">Absent</span>':'<span class="pill py">Leave</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;}
+function markAttM(){showM('Mark Attendance',`<div class="fr c2"><div class="fg"><label>Staff</label><select id="atU">${S.users.map(u=>`<option>${u.name}</option>`).join('')}</select></div><div class="fg"><label>Shift</label><select id="atS"><option>Morning</option><option>Evening</option><option>Night</option></select></div></div><div class="fr c2"><div class="fg"><label>Date</label><input type="date" id="atD" value="${today()}"></div><div class="fg"><label>Time In</label><input type="time" id="atI" value="${new Date().toTimeString().slice(0,5)}"></div></div><div class="fr c2"><div class="fg"><label>Time Out</label><input type="time" id="atO"></div><div class="fg"><label>Status</label><select id="atSt"><option>Present</option><option>Absent</option><option>Leave</option></select></div></div><div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveAtt()">Save</button></div>`);}
+async function saveAtt(){S.attendance.unshift({user:g('atU'),role:S.users.find(u=>u.name===g('atU'))?.role||'',date:g('atD'),shift:g('atS'),in:g('atI')||'—',out:g('atO')||'—',status:g('atSt')});closeM();await saveAll();setP('attendance');}
+
+/* ═══ ALERTS ═══ */
+function pgAl(){const ex=S.meds.filter(m=>isExp(m));const sn=S.meds.filter(m=>!isExp(m)&&expSoon(m));const lw=S.meds.filter(m=>m.stock<=m.min);return `<div class="g2 mb"><div class="card"><div class="ct">🚫 Expired (${ex.length})</div>${ex.map(m=>`<div class="al al-d"><span>🚫</span><div><strong>${m.name}</strong> ${dfC(m.dosage)}<br><span style="font-size:10.5px">${m.batch} · ${m.expiry}</span></div></div>`).join('')||'<div class="al al-g">✅ None</div>'}</div>
+<div class="card"><div class="ct">⚠ Expiring Soon (${sn.length})</div>${sn.map(m=>`<div class="al al-w"><span>⏰</span><div><strong>${m.name}</strong> · ${m.expiry}</div></div>`).join('')||'<div class="al al-g">✅ None</div>'}</div></div>
+<div class="g2"><div class="card"><div class="ct">📉 Low Stock (${lw.length})</div>${lw.map(m=>`<div class="al al-d"><span>📉</span><div><strong>${m.name}</strong><br><span style="font-size:10.5px">${m.stock} left · min ${m.min}</span></div></div>`).join('')||'<div class="al al-g">✅ All OK</div>'}</div>
+<div class="card"><div class="ct">🛡 CD Alerts</div>${S.meds.filter(m=>(m.controlled||m.narcotic)&&m.stock<=m.min).map(m=>`<div class="al al-p"><span>⚠</span><div><strong>${m.name}</strong> ${m.narcotic?'<span class="nb2">☠</span>':'<span class="cb">🛡</span>'}<br><span style="font-size:10.5px">${m.stock} remaining</span></div></div>`).join('')||'<div class="al al-g">✅ All CD OK</div>'}</div></div>`;}
+
+/* ═══ USERS ═══ */
+function pgUsers(){return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-size:13px;color:var(--t2)">Staff, roles and access control</div><button class="btn bp" onclick="addUM()">+ Add User</button></div>
+<div class="g2" style="gap:13px">${S.users.map((u,i)=>`<div class="card" style="position:relative;overflow:hidden"><div style="position:absolute;top:0;left:0;right:0;height:3px;background:${u.status==='Active'?'linear-gradient(90deg,#16a34a,#4ade80)':'linear-gradient(90deg,#e2e8f0,transparent)'}"></div><div style="display:flex;align-items:center;gap:13px;margin-bottom:12px"><div style="width:48px;height:48px;border-radius:50%;background:${u.status==='Active'?'linear-gradient(135deg,#16a34a,#4ade80)':'#e2e8f0'};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff">${ini(u.name)}</div><div><div style="font-size:14px;font-weight:800">${u.name}</div><div style="font-size:12px;color:var(--t2)">${u.role}</div><span class="pill ${u.status==='Active'?'pg':'pr'}" style="margin-top:4px;display:inline-block">${u.status}</span></div></div><div class="g2" style="gap:7px;margin-bottom:12px"><div style="background:var(--bg3);border-radius:8px;padding:8px"><div style="font-size:10px;color:var(--t3);font-weight:700">Shift</div><div style="font-size:13px;font-weight:700;margin-top:2px">${u.shift==='Morning'?'🌅':u.shift==='Evening'?'🌆':'🌙'} ${u.shift}</div></div><div style="background:var(--bg3);border-radius:8px;padding:8px"><div style="font-size:10px;color:var(--t3);font-weight:700">Counter</div><div style="font-size:13px;font-weight:700;margin-top:2px">No. ${u.counter}</div></div></div><div style="display:flex;gap:6px"><button class="btn bo sm" style="flex:1;justify-content:center" onclick="switchU(${i})">↔ Switch</button><button class="btn bo sm" onclick="editUM(${i})">✏</button><button class="btn bd sm" onclick="delU(${i})">🗑</button></div></div>`).join('')}</div>`;}
+function uFrm(u={}){return `<div class="fr c2"><div class="fg"><label>Full Name *</label><input id="un" value="${u.name||''}"></div><div class="fg"><label>Role</label><select id="ur">${['Administrator','Pharmacist','Cashier','Store Manager'].map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}</select></div></div><div class="fr c3"><div class="fg"><label>Shift</label><select id="ush">${['Morning','Evening','Night'].map(s=>`<option ${u.shift===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="fg"><label>Counter</label><input id="uc" value="${u.counter||'01'}"></div><div class="fg"><label>PIN</label><input id="up" type="password" value="${u.pin||''}" maxlength="6"></div></div><div class="fr"><div class="fg"><label>Status</label><select id="ust">${['Active','Inactive'].map(s=>`<option ${u.status===s?'selected':''}>${s}</option>`).join('')}</select></div></div>`;}
+function addUM(){showM('Add User',`${uFrm()}<div class="ma"><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="saveU()">Add</button></div>`);}
+function editUM(i){showM('Edit User',`${uFrm(S.users[i])}<div class="ma"><button class="btn bd" onclick="delU(${i});closeM()">Delete</button><button class="btn bo" onclick="closeM()">Cancel</button><button class="btn bp" onclick="updU(${i})">Update</button></div>`);}
+async function saveU(){if(!g('un')){alert('Name required!');return;}S.users.push({name:g('un'),role:g('ur'),shift:g('ush'),counter:g('uc'),status:g('ust'),pin:g('up'),sales:0,returns:0});closeM();await saveAll();setP('users');}
+async function updU(i){Object.assign(S.users[i],{name:g('un'),role:g('ur'),shift:g('ush'),counter:g('uc'),status:g('ust'),pin:g('up')});closeM();await saveAll();setP('users');}
+async function delU(i){if(S.users.length<=1){alert('Cannot delete last user!');return;}if(confirm(`Delete ${S.users[i].name}?`)){S.users.splice(i,1);await saveAll();setP('users');}}
+async function switchU(i){const u=S.users[i];if(u.status==='Inactive'){alert('Inactive!');return;}Object.assign(S.user,{name:u.name,role:u.role,shift:u.shift,counter:u.counter});document.getElementById('sAv').textContent=ini(u.name);document.getElementById('sNm').textContent=u.name;document.getElementById('sRl').textContent=u.role+' · '+u.shift;document.getElementById('shPill').textContent=(u.shift==='Morning'?'🌅':u.shift==='Evening'?'🌆':'🌙')+' '+u.shift;await saveAll();alert(`✅ Switched to ${u.name}`);}
+
+/* ═══ SETTINGS ═══ */
+function pgSet(){return `<div class="g2"><div class="card"><div class="ct">Pharmacy Info</div>
+<div class="fr"><div class="fg"><label>Name</label><input id="stN" value="${S.settings.name}"></div></div>
+<div class="fr"><div class="fg"><label>Address</label><input id="stA" value="${S.settings.address}"></div></div>
+<div class="fr c2"><div class="fg"><label>Phone</label><input id="stP" value="${S.settings.phone}"></div><div class="fg"><label>NTN</label><input id="stNT" value="${S.settings.ntn}"></div></div>
+<button class="btn bp" onclick="saveSet()">Save Settings</button>
+</div>
+<div class="card"><div class="ct">Data & Storage</div>
+<div class="al al-g mb">✅ Data is automatically saved to persistent storage after every change. Data survives page reloads and restarts.</div>
+<div class="fr"><div class="fg"><label>Expiry Alert Threshold (days)</label><input id="stE" type="number" value="${S.settings.expDays}"></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn bp" onclick="saveSet()">Save Settings</button>
+<button class="btn bo" onclick="exportInventory()">📊 Export Full Inventory (Audit)</button>
+<button class="btn bd" onclick="resetData()">⚠ Reset All Data</button>
+</div></div></div>`;}
+async function saveSet(){Object.assign(S.settings,{name:g('stN'),address:g('stA'),phone:g('stP'),ntn:g('stNT'),expDays:+g('stE')});await saveAll();alert('✅ Settings saved!');}
+async function resetData(){if(confirm('⚠ WARNING: This will delete ALL data permanently. Are you absolutely sure?')){if(confirm('Last warning! All medicines, sales, customers, and records will be deleted.')){S=JSON.parse(JSON.stringify(DEFAULT_DATA));await saveAll();setP('dashboard');alert('✅ Data reset to defaults.');}}}
+
+/* ═══ HELPERS ═══ */
+function spill(sh){return sh==='Morning'?'<span class="pill py">🌅 Morning</span>':sh==='Evening'?'<span class="pill pi">🌆 Evening</span>':'<span class="pill pp">🌙 Night</span>';}
+
+/* ═══ CHARTS ═══ */
+function drawC(){
+  setTimeout(()=>{
+    dBar('c1',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],[820,1150,960,1340,780,1800,320]);
+    dPie('c2',['Morning','Evening','Night'],[3200,2100,1400],['#f59e0b','#3b82f6','#8b5cf6']);
+    dBar('c3',['Jan','Feb','Mar','Apr'],[42000,38000,51000,29000]);
+  },80);
+}
+function dBar(id,labels,data){const cv=document.getElementById(id);if(!cv)return;const W=cv.offsetWidth||500,H=cv.offsetHeight||180;cv.width=W*2;cv.height=H*2;cv.style.width=W+'px';cv.style.height=H+'px';const ctx=cv.getContext('2d');ctx.scale(2,2);const max=Math.max(...data),pad=36,gw=W-pad*2,bw=Math.floor(gw/labels.length)-5;for(let i=0;i<4;i++){const y=pad+(H-pad*2)*(i/3);ctx.strokeStyle='rgba(0,0,0,.06)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();}data.forEach((v,i)=>{const x=pad+i*(gw/labels.length)+3,bh=(H-pad*2)*v/max,y=H-pad-bh;const gr=ctx.createLinearGradient(0,y,0,H-pad);gr.addColorStop(0,'#16a34a');gr.addColorStop(1,'rgba(22,163,74,.15)');ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(x,y,bw,bh,3);ctx.fill();ctx.fillStyle='#94a3b8';ctx.font='9px Segoe UI';ctx.textAlign='center';ctx.fillText(labels[i],x+bw/2,H-10);if(v>max*.3){ctx.fillStyle='#16a34a';ctx.fillText((v>=1000?(v/1000).toFixed(1)+'k':v),x+bw/2,y-4);}});}
+function dPie(id,labels,data,colors){const cv=document.getElementById(id);if(!cv)return;const W=cv.offsetWidth||400,H=cv.offsetHeight||180;cv.width=W*2;cv.height=H*2;cv.style.width=W+'px';cv.style.height=H+'px';const ctx=cv.getContext('2d');ctx.scale(2,2);const total=data.reduce((a,b)=>a+b,0),cx=H/2,cy=H/2,r=H/2-12;let angle=-Math.PI/2;data.forEach((v,i)=>{const sl=2*Math.PI*v/total;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+sl);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.stroke();angle+=sl;});ctx.beginPath();ctx.arc(cx,cy,r*.52,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();labels.forEach((l,i)=>{ctx.fillStyle=colors[i];ctx.beginPath();ctx.roundRect(H+10,16+i*24,10,10,2);ctx.fill();ctx.fillStyle='#475569';ctx.font='11px Segoe UI';ctx.textAlign='left';ctx.fillText(`${l}  Rs.${(data[i]/1000).toFixed(1)}k`,H+26,25+i*24);});}
+
+/* ═══ AFTER RENDER ═══ */
+function afterR(p){
+  if(p==='analytics')drawC();
+  if(p==='returns'){document.querySelectorAll('[data-rt]').forEach(t=>t.addEventListener('click',function(){document.querySelectorAll('[data-rt]').forEach(x=>x.classList.remove('active'));this.classList.add('active');document.getElementById('rCont').innerHTML=this.dataset.rt==='sr'?`<div class="card"><div class="ct">Sales Return</div><div class="fr c3"><div class="fg"><label>Invoice #</label><input></div><div class="fg"><label>Product</label><input></div><div class="fg"><label>Qty</label><input type="number" value="1"></div></div><div class="fr c2"><div class="fg"><label>Reason</label><input></div><div class="fg"><label>Refund</label><input type="number"></div></div><button class="btn bp">Process</button></div>`:`<div class="card"><div class="ct">Purchase Return</div><div class="fr c3"><div class="fg"><label>Supplier</label><select>${S.suppliers.map(s=>`<option>${s.name}</option>`).join('')}</select></div><div class="fg"><label>Invoice</label><input></div><div class="fg"><label>Product</label><input></div></div><div class="fr c2"><div class="fg"><label>Qty</label><input type="number" value="1"></div><div class="fg"><label>Reason</label><input></div></div><button class="btn bp">Process</button></div>`;}));}
+}
+
+/* ═══════════════════════════════════════════
+   INIT — Load saved data then start
+═══════════════════════════════════════════ */
+async function init(){
+  const saved = await loadAll();
+  if(saved){
+    // Merge saved data into S, preserving any new keys from DEFAULT_DATA
+    Object.keys(DEFAULT_DATA).forEach(key=>{
+      if(saved[key] !== undefined) S[key] = saved[key];
+    });
+    // Restore active user info to UI
+    if(S.user){
+      document.getElementById('sAv').textContent = ini(S.user.name);
+      document.getElementById('sNm').textContent = S.user.name;
+      document.getElementById('sRl').textContent = S.user.role+' · '+S.user.shift;
+      document.getElementById('shPill').textContent = (S.user.shift==='Morning'?'🌅':S.user.shift==='Evening'?'🌆':'🌙')+' '+S.user.shift;
+    }
+  }
+  // Always start on dashboard
+  setP('dashboard');
+}
+
+init();
+</script>
+</body>
+</html>
